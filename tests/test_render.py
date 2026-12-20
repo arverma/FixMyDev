@@ -100,6 +100,26 @@ def main():
     assert ".vr{position:fixed" in page, "toggle radios must be fixed so focus never scrolls"
     toggle_rules = [r for r in re.findall(r"#v-(?:before|after):checked~main[^{]*\{[^}]*\}", page) if "visibility" in r or "display" in r]
     assert toggle_rules and all("display:none" not in r for r in toggle_rules), "toggle must hide with visibility, not display"
+    # Groups: separate bar scales, ring counts the first group only, later groups start collapsed.
+    grouped = json.loads(json.dumps(sample))
+    grouped["areas"] = [
+        {"group": "Main", "name": "A", "status": "fixed", "before": 1000, "after": 0},
+        {"group": "Main", "name": "B", "status": "partial", "before": 10, "after": 5, "note": "blocked by X"},
+        {"group": "Other", "name": "C", "status": "fixed", "before": 6, "after": 12, "unit": "tools"}]
+    out = rr.render(grouped)
+    assert ">1/2<" in out, "ring must count the first group only"
+    assert "<details><summary>Other (1 item)</summary>" in out, "secondary group must start collapsed"
+    widths = [float(w) for w in re.findall(r'class="bar [a-z]+" style="width:([0-9.]+)%', out)]
+    assert widths and max(widths) <= 100.0, "a bar must never overflow its track (after > before)"
+    # phases render and validate; the published case study must stay in sync and free of private terms.
+    assert "How these numbers were produced" in rr.render(json.loads((ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")))
+    bad = json.loads(json.dumps(sample)); bad["phases"] = [{"name": "x"}]
+    expect_error(bad, "phase without text")
+    case = (ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")
+    rr.OPEN_ALL[0] = False
+    assert (ROOT / "docs/case-study/index.html").read_text(encoding="utf-8") == rr.render(json.loads(case)), "case study page is stale"
+    for banned in ("proj", "example-corp", "examplehost", "trino", "/Users/", "@gmail", "user"):
+        assert banned not in case.lower(), f"private term in published case study: {banned}"
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
     assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"

@@ -14,7 +14,7 @@ It uses tools you already have: Homebrew or your Linux package manager, [Mole](h
 
 ## The report
 
-Every run ends with one HTML file. You scan it. You do not read it line by line. **[Try the live sample](https://arverma.github.io/FixMyDev/)**, it uses made-up data.
+Every run ends with one HTML file. You scan it. You do not read it line by line. **[Try the live sample](https://arverma.github.io/FixMyDev/)**, it uses made-up data. There is also a **[real-world case study](https://arverma.github.io/FixMyDev/case-study/)** from one Mac, with two phases kept apart.
 
 ![Top of the report: verdict banner, health ring, next actions, a prompt to copy, and before and after number cards](docs/images/report-top.png)
 

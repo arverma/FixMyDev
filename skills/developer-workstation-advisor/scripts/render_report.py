@@ -90,34 +90,57 @@ def kpis(items):
     return '<div class="grid kpis">' + "".join(cards) + "</div>"
 
 
+def area_row(i, a, top):
+    status = a.get("status", "partial")
+    if status in ("partial", "deferred", "failed", "not_checked") and not str(a.get("note", "")).strip():
+        raise ValueError(f"areas[{i}] is {status}: its note must say what is blocking the rest")
+    note = f'<div class="bnote">{e(a["note"])}</div>' if a.get("note") else ""
+    if "before" not in a or "after" not in a:
+        return f'<div class="barrow compact"><div class="bn">{e(a["name"])} {pill(status)}</div>{note}</div>'
+    b, af = num(a["before"], f"areas[{i}].before"), num(a["after"], f"areas[{i}].after")
+    tip = a.get("info") or (f"{a.get('unit', 'Count')}: how many there were before our changes (grey bar) and "
+                            "after (coloured bar). A shorter bar means fewer problems.")
+    tone = "ok" if af == 0 or status in ("fixed", "healthy") else "warn"
+    unit = e(a.get("unit", ""))
+    return (
+        f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(status)}{info(tip, a["name"])}</div>'
+        f'<div class="track tb"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
+        f'<div class="track ta"><div class="bar {tone}" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
+        f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
+    )
+
+
 def areas_section(areas):
-    """One row per area: status first, bars only when there are before/after numbers."""
-    bar_rows = [(i, a) for i, a in enumerate(areas) if "before" in a and "after" in a]
-    top = max([num(a["before"], f"areas[{i}].before") for i, a in bar_rows] or [1]) or 1
+    """Rows grouped by optional `group`. Each group has its own bar scale, so one big number
+    (say 1180) cannot flatten the bars of a different unit (say 6 tools or 43 MB)."""
+    groups = {}
+    for i, a in enumerate(areas):
+        groups.setdefault(a.get("group", ""), []).append((i, a))
     out = []
-    if bar_rows:
+    if any("before" in a and "after" in a for a in areas):
         out.append('<div class="legend"><span><i class="sw b"></i>Before</span><span><i class="sw ok"></i>After (fixed)</span>'
                    '<span><i class="sw warn"></i>After (still open)</span></div>')
-    for i, a in enumerate(areas):
-        status = a.get("status", "partial")
-        if status in ("partial", "deferred", "failed", "not_checked") and not str(a.get("note", "")).strip():
-            raise ValueError(f"areas[{i}] is {status}: its note must say what is blocking the rest")
-        note = f'<div class="bnote">{e(a["note"])}</div>' if a.get("note") else ""
-        if "before" not in a or "after" not in a:
-            out.append(f'<div class="barrow compact"><div class="bn">{e(a["name"])} {pill(status)}</div>{note}</div>')
-            continue
-        b, af = a["before"], num(a["after"], f"areas[{i}].after")
-        tip = a.get("info") or (f"{a.get('unit', 'Count')}: how many there were before our changes (grey bar) and "
-                                "after (coloured bar). A shorter bar means fewer problems.")
-        tone = "ok" if af == 0 or status in ("fixed", "healthy") else "warn"
-        unit = e(a.get("unit", ""))
-        out.append(
-            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(status)}{info(tip, a["name"])}</div>'
-            f'<div class="track tb"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
-            f'<div class="track ta"><div class="bar {tone}" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
-            f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
-        )
+    for n, (name, rows) in enumerate(groups.items()):
+        values = [num(a[k], f"areas[{i}].{k}") for i, a in rows for k in ("before", "after") if k in a]
+        top = max(values or [1]) or 1
+        body = "".join(area_row(i, a, top) for i, a in rows)
+        if not name:
+            out.append(body)
+        elif n == 0:  # main group stays open
+            out.append(f'<h3 class="grp">{e(name)}</h3>{body}')
+        else:  # secondary groups start collapsed so the page stays scannable
+            out.append(details(f"{name} ({len(rows)} item{'s' if len(rows) != 1 else ''})", body))
     return "".join(out)
+
+
+def phases(items):
+    cards = []
+    for i, p in enumerate(items):
+        if not str(p.get("name", "")).strip() or not str(p.get("text", "")).strip():
+            raise ValueError(f"phases[{i}] needs name and text")
+        who = f'<div class="who">{e(p["who"])}</div>' if p.get("who") else ""
+        cards.append(f'<div class="card phase"><div class="pn">{e(p["name"])}</div>{who}<p>{e(p["text"])}</p></div>')
+    return '<div class="grid phases">' + "".join(cards) + "</div>"
 
 
 LEVELS = {"good": ("✔", "ok"), "attention": ("◐", "warn"), "bad": ("✖", "bad")}
@@ -133,6 +156,8 @@ def verdict(v):
 def ring(areas):
     if not areas:
         return ""
+    first = areas[0].get("group", "")  # the ring counts the first (main) group only
+    areas = [a for a in areas if a.get("group", "") == first]
     ok = sum(1 for a in areas if a.get("status") in ("fixed", "healthy"))
     total = len(areas)
     circ = 2 * 3.14159265 * 40
@@ -312,6 +337,7 @@ pre.prompt:focus{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent)}
 @media(pointer:coarse){.info{width:36px;height:36px;font-size:16px}.tip{top:56px}}
 @media(max-width:600px){main{padding:12px 10px 48px}header.hero{padding:14px}.hero h1{font-size:21px}.verdict{font-size:17px;padding:10px 12px}.vs{font-size:22px}.hero .head{font-size:15px}.hero .meta{font-size:12px}.ringbox{display:none}.big{font-size:28px}}
 @media print{details::details-content{content-visibility:visible}.seg{display:none}pre.prompt{border-style:solid}}
+.grp{font-size:16px;margin:18px 0 8px;color:var(--mut)}.phase .pn{font-weight:800;font-size:17px}.phase .who{color:var(--mut);font-size:13px;margin:2px 0 6px}.phase p{margin:0}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
 @media print{body{background:#fff}.info{display:none}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
 """
@@ -345,6 +371,8 @@ def render(data):
         f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'
         f'<div class="herorow"><div class="herotext"><h1>{e(data["title"])}</h1>{verdict(data.get("verdict"))}'
         f'<p class="head">{e(data["headline"])}</p>{badges(data.get("badges", []))}</div>{ring(areas)}</div></header>',
+        section("How these numbers were produced", phases(data["phases"]) if data.get("phases") else "",
+                "Read this first. It says which results came from this skill and which did not."),
         actions(data.get("next")),
         prompts(data.get("prompts")),
         section("The big picture", (toggle() + kpis(data["kpis"])) if data.get("kpis") else "",

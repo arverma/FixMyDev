@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Real-world case study at `docs/case-study/` (Pages: `/case-study/`): 1,375 Python findings to 63 on one Mac, split into manual Phase 1 (before the skill existed) and a FixMyDev Phase 2. Renderer gains optional `phases` and per-`group` bar scales; the health ring counts the first group only; later groups start collapsed. Tests keep the page in sync and free of private terms.
 - `--share` also hides Windows home paths (`C:\Users\name`, `D:/Users/name`). Windows stays unsupported; CONTRIBUTING asks for a tester.
 - Linux: new `linux.md` playbook (apt, dnf, pacman, zypper, apk; system Python rules; services, logs, disk; safe library checks), skill and description updated, two Linux scenarios, `/home/<user>` redaction in `--share`. Not tested on a real Linux host.
 - Privacy: removed real project counts and database names from the sample report, demo page and screenshots. README rewritten in a shorter, plainer voice.

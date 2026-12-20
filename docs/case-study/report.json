@@ -1,0 +1,419 @@
+{
+ "title": "FixMyDev: Real-World Case Study",
+ "date": "2026-12-20",
+ "host": "macOS (Apple Silicon)",
+ "mode": "Real machine, two phases",
+ "verdict": {
+  "level": "attention",
+  "text": "Mostly fixed: 1 environment still needs its team"
+ },
+ "headline": "Python security findings went from 1,375 to 63 on one real Mac. Most of that came from manual cleanup before this skill existed. FixMyDev's own run took the remaining 195 down to 63.",
+ "badges": [
+  {
+   "text": "✔ Nothing broke",
+   "tone": "ok"
+  },
+  {
+   "text": "✔ Every change backed up and approved",
+   "tone": "ok"
+  },
+  {
+   "text": "◐ Homebrew scanner checked 30 of 72",
+   "tone": "warn"
+  },
+  {
+   "text": "◐ About 16 environments not scanned",
+   "tone": "warn"
+  }
+ ],
+ "phases": [
+  {
+   "name": "Phase 1: manual cleanup",
+   "who": "Guided by ChatGPT, before FixMyDev existed",
+   "text": "About 110 steps in one long session. Python and Homebrew security fixes, dependency repairs, Java and R fixes, software upgrades and cache cleanup. This work shaped the skill. FixMyDev did not do it."
+  },
+  {
+   "name": "Phase 2: a FixMyDev run",
+   "who": "Claude Code using the published skill",
+   "text": "Audit-only first, then fixes approved one at a time. It scanned three more Python setups that Phase 1 never covered and fixed two of them. Testing it also exposed real flaws in the skill, which were fixed."
+  }
+ ],
+ "next": [
+  "Ask the project team to review the open issue about the 63 remaining problems.",
+  "Scan the other project environments (about 16) in audit-only mode. They were never checked.",
+  "Fix Python 3.12's missing certificates if you plan to use it."
+ ],
+ "prompts": [
+  {
+   "label": "Scan the other project environments (read-only)",
+   "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
+   "text": "You created the FixMyDev report at <path to report.json> on 2026-12-20. Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then update report.json with the new results and re-render report.html."
+  },
+  {
+   "label": "Fix Python 3.12's missing certificates",
+   "why": "Python 3.12 cannot download anything until this is fixed. Needed only if you plan to use it.",
+   "text": "Continue from the FixMyDev report at <path to report.json>. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification, and update the report."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "Python security findings",
+   "before": 1375,
+   "after": 63,
+   "unit": "scanner results, 4 environments",
+   "better": "lower",
+   "info": "Sum of four scans taken at different times: Homebrew Python 3.11 (1,180) before Phase 1, then python.org 3.11 (25), python.org 3.12 (94) and a project environment (76) before Phase 2. Rows repeat advisory IDs. In the largest scan, 1,180 rows were 760 distinct advisories and 737 CVEs."
+  },
+  {
+   "label": "Homebrew security findings",
+   "before": 28,
+   "after": 0,
+   "unit": "scanner results",
+   "better": "lower",
+   "info": "ffmpeg 19, libraw 6, libheif 2 and gitleaks 1, fixed in Phase 1. The scanner can only check some packages (30 of 72 at the latest run), so 0 reported is not 0 vulnerabilities."
+  },
+  {
+   "label": "Global Python packages",
+   "before": 563,
+   "after": 26,
+   "unit": "packages in Homebrew Python 3.11",
+   "better": "lower",
+   "info": "Packages are add-on code. Unused ones add risk and clutter. The 26 left were confirmed again in this run. Six command-line tools moved into their own environments."
+  },
+  {
+   "label": "Python dependency conflicts",
+   "before": 17,
+   "after": 0,
+   "unit": "pip check findings",
+   "better": "lower",
+   "info": "A conflict means two packages need incompatible versions of a third. pip check reports none today, confirmed again in this run."
+  }
+ ],
+ "areas": [
+  {
+   "group": "Python security findings (scanner results)",
+   "name": "Homebrew Python 3.11 (Phase 1)",
+   "status": "fixed",
+   "before": 1180,
+   "after": 0,
+   "unit": "security findings",
+   "note": "88 packages had findings. 760 distinct advisories, 737 CVEs. Scan log re-counted in this run",
+   "info": "The scan log from before Phase 1 was re-read in this run. It lists 560 packages, 88 with findings, 1,180 findings, 760 distinct advisory IDs and 737 CVE IDs. Two packages were skipped by the scanner."
+  },
+  {
+   "group": "Python security findings (scanner results)",
+   "name": "python.org Python 3.11.6 (Phase 2)",
+   "status": "fixed",
+   "before": 25,
+   "after": 0,
+   "unit": "security findings",
+   "note": "updated pip, setuptools and certifi"
+  },
+  {
+   "group": "Python security findings (scanner results)",
+   "name": "python.org Python 3.12 (Phase 2)",
+   "status": "fixed",
+   "before": 94,
+   "after": 0,
+   "unit": "security findings",
+   "note": "removed 140 unused packages"
+  },
+  {
+   "group": "Python security findings (scanner results)",
+   "name": "Project environment A (Phase 2)",
+   "status": "partial",
+   "before": 76,
+   "after": 63,
+   "unit": "security findings",
+   "note": "the rest are locked to fixed versions by the project; its team has to change them"
+  },
+  {
+   "group": "Homebrew",
+   "name": "Homebrew security findings (Phase 1)",
+   "status": "fixed",
+   "before": 28,
+   "after": 0,
+   "unit": "security findings",
+   "note": "the scanner checked 30 of 72 packages at the latest run"
+  },
+  {
+   "group": "Homebrew",
+   "name": "Untrusted third-party taps (Phase 1)",
+   "status": "fixed",
+   "before": 3,
+   "after": 0,
+   "unit": "taps",
+   "note": "no extra taps today"
+  },
+  {
+   "group": "Python hygiene",
+   "name": "Global Python packages (Phase 1)",
+   "status": "fixed",
+   "before": 563,
+   "after": 26,
+   "unit": "packages"
+  },
+  {
+   "group": "Python hygiene",
+   "name": "Dependency conflicts (Phase 1)",
+   "status": "fixed",
+   "before": 17,
+   "after": 0,
+   "unit": "conflicts"
+  },
+  {
+   "group": "Python hygiene",
+   "name": "Python tools in their own environments (Phase 1)",
+   "status": "fixed",
+   "before": 0,
+   "after": 6,
+   "unit": "tools (higher is better)",
+   "note": "Black, isort, Poetry with its export plugin, sqlfmt, git-filter-repo and pip-audit"
+  },
+  {
+   "group": "Repairs",
+   "name": "Missing R libraries (Phase 1)",
+   "status": "fixed",
+   "before": 2,
+   "after": 0,
+   "unit": "libraries"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "MinGW-w64",
+   "status": "fixed",
+   "before": 1400,
+   "after": 0,
+   "unit": "MB"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "Homebrew cache",
+   "status": "fixed",
+   "before": 1600,
+   "after": 43,
+   "unit": "MB",
+   "note": "at cleanup time. It has grown to 239 MB since"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "Cursor application storage",
+   "status": "fixed",
+   "before": 11000,
+   "after": 9200,
+   "unit": "MB",
+   "note": "backed up first; the backup was byte-compared and integrity-checked"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "PyTorch model cache",
+   "status": "fixed",
+   "before": 675,
+   "after": 0,
+   "unit": "MB"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "OpenJDK 11",
+   "status": "fixed",
+   "before": 309,
+   "after": 0,
+   "unit": "MB"
+  },
+  {
+   "group": "Disk space (MB, approximate, per item)",
+   "name": "ICU 77",
+   "status": "fixed",
+   "before": 85,
+   "after": 0,
+   "unit": "MB"
+  }
+ ],
+ "changes": [
+  {
+   "what": "Phase 1: removed unused global Python packages and fixed 17 dependency conflicts",
+   "status": "verified",
+   "evidence": "Re-checked in this run: 26 packages, pip check passes"
+  },
+  {
+   "what": "Phase 1: moved six Python tools into their own environments",
+   "status": "verified",
+   "evidence": "Re-checked in this run: six tool environments present"
+  },
+  {
+   "what": "Phase 1: fixed the broken Java setup and removed Java 11",
+   "status": "verified",
+   "evidence": "Re-checked in this run: default is Java 17, Java 27 also installed, Java 11 gone"
+  },
+  {
+   "what": "Phase 1: fixed R's 2 missing libraries and the Tcl/Tk mismatch",
+   "status": "verified",
+   "evidence": "Recorded in the earlier session, not re-checked"
+  },
+  {
+   "what": "Phase 1: upgraded 94 Homebrew packages and removed 3 untrusted taps",
+   "status": "verified",
+   "evidence": "Re-checked in this run: no extra taps. One package, pcre2, is outdated again"
+  },
+  {
+   "what": "Phase 1: backed up and removed the deprecated PostgreSQL 14",
+   "status": "verified",
+   "evidence": "Re-checked in this run: package gone. A restore from the backup was never tested"
+  },
+  {
+   "what": "Phase 1: replaced discontinued OpenLens with Freelens and installed the GKE auth plugin",
+   "status": "verified",
+   "evidence": "Re-checked in this run: Freelens present, OpenLens gone"
+  },
+  {
+   "what": "Phase 1: restored kubectl after an autoremove removed it by mistake",
+   "status": "verified",
+   "evidence": "Re-checked in this run: kubectl present. This is why the skill previews autoremove first"
+  },
+  {
+   "what": "Phase 2: saved package lists, then updated pip, setuptools and certifi in python.org Python 3.11.6",
+   "status": "verified",
+   "evidence": "Scanned again: clean. Four project environments still start"
+  },
+  {
+   "what": "Phase 2: removed 140 unused packages from python.org Python 3.12",
+   "status": "verified",
+   "evidence": "Scanned again: clean. pip check passes"
+  },
+  {
+   "what": "Phase 2: updated the same three tools inside Project environment A",
+   "status": "verified",
+   "evidence": "A dry parse of the project gave identical results before and after"
+  },
+  {
+   "what": "Phase 2: tried a newer dbt in a throwaway copy, then deleted it",
+   "status": "verified",
+   "evidence": "Same models and tests as before. No real queries were run"
+  },
+  {
+   "what": "Phase 2: found and fixed flaws in the skill itself",
+   "status": "verified",
+   "evidence": "A help flag that ran a command, a wrong dependency claim and others. Regression tests added"
+  },
+  {
+   "what": "Fix the remaining 63 problems in Project environment A",
+   "status": "deferred",
+   "evidence": "Its team must change the locked versions"
+  }
+ ],
+ "coverage": [
+  {
+   "target": "Homebrew Python 3.11",
+   "state": "scanned"
+  },
+  {
+   "target": "python.org Python 3.11.6",
+   "state": "scanned"
+  },
+  {
+   "target": "python.org Python 3.12",
+   "state": "scanned"
+  },
+  {
+   "target": "Project environment A",
+   "state": "scanned"
+  },
+  {
+   "target": "Six Python tool environments",
+   "state": "scanned"
+  },
+  {
+   "target": "Homebrew apps",
+   "state": "partial",
+   "note": "30 of 72 checked; the scanner skipped 42"
+  },
+  {
+   "target": "About 16 other project environments",
+   "state": "not_checked"
+  },
+  {
+   "target": "Apple's built-in Python",
+   "state": "not_checked"
+  },
+  {
+   "target": "A Google Cloud managed Python environment",
+   "state": "not_checked",
+   "note": "5 findings at an earlier scan, not re-checked"
+  }
+ ],
+ "limits": [
+  "Phase 1 numbers were recorded in an earlier session. This run re-checked what it could: the 1,180-finding scan log, package count, pip check, tool environments, taps, Java, Freelens, kubectl and the removed packages. Disk sizes, the 28 Homebrew findings and the 110-step count were not re-measured.",
+  "The 1,375 total is a sum of scans taken at different times on different environments. It is not one scan. Rows repeat advisory IDs.",
+  "The Homebrew scanner skipped 42 of 72 packages. 0 reported does not mean 0 vulnerabilities.",
+  "No total disk-space figure is claimed. No baseline was taken at the start, and large backups and Freelens were added.",
+  "The PostgreSQL backups were created but a restore was never tested.",
+  "About 16 other project environments, Apple's built-in Python and a Google Cloud managed Python environment are not covered.",
+  "Python 3.12 still has no certificate bundle, so downloads fail there.",
+  "The skill has only been run with Claude on one Mac. Linux and Codex are untested.",
+  "Data sent outside the Mac: public package names and versions only, to OSV and PyPI, with consent."
+ ],
+ "undo": [
+  {
+   "change": "Phase 1 changes",
+   "how": "Backups of the Python environment, its external assets, PostgreSQL (physical and logical) and the Cursor database (4.2 GB, checked) were kept locally"
+  },
+  {
+   "change": "Phase 2 changes",
+   "how": "Package lists and a restore file are in a private backup folder. Reinstall from them"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Security finding",
+   "meaning": "One scanner line saying an installed package version has a publicly known hole. The same hole can appear on several lines."
+  },
+  {
+   "term": "Distinct advisory / CVE",
+   "meaning": "Each known hole counted once, however many scanner lines mention it."
+  },
+  {
+   "term": "Package",
+   "meaning": "Ready-made code you install, such as requests or urllib3."
+  },
+  {
+   "term": "Python setup / virtual environment",
+   "meaning": "A private folder of packages for one project, so projects do not clash."
+  },
+  {
+   "term": "pip, setuptools, certifi, pip check",
+   "meaning": "Basic tools: pip installs packages, setuptools builds them, certifi holds trusted web certificates. pip check reports packages that need incompatible versions."
+  },
+  {
+   "term": "Homebrew, taps",
+   "meaning": "Homebrew installs command-line programs on a Mac. A tap is an extra third-party source of programs."
+  },
+  {
+   "term": "Locked (pinned) version",
+   "meaning": "A version written into a file so it never changes by itself."
+  },
+  {
+   "term": "Scanner / OSV / PyPI",
+   "meaning": "The scanner compares versions to a public list of known holes (OSV). PyPI is the public Python package store."
+  },
+  {
+   "term": "jenv / Java versions",
+   "meaning": "jenv switches between Java versions."
+  },
+  {
+   "term": "kubectl, GKE plugin, Freelens",
+   "meaning": "kubectl controls Kubernetes clusters, the GKE plugin lets it sign in to Google's version, and Freelens is a desktop app for browsing clusters."
+  },
+  {
+   "term": "autoremove",
+   "meaning": "A Homebrew command that deletes packages it thinks are unused. It can be wrong, so the skill previews it first."
+  },
+  {
+   "term": "dbt",
+   "meaning": "A tool that builds data models with SQL."
+  },
+  {
+   "term": "uv",
+   "meaning": "A fast tool for managing Python packages and tools."
+  }
+ ]
+}
