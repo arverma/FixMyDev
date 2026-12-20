@@ -87,6 +87,14 @@ def main():
         assert "SecretCorp" not in shared and "/Users/jane" not in shared and priv["host"] not in shared, "share must redact"
         assert "<details>" not in shared.replace("<details open>", ""), "open-all must open every section"
         rr.OPEN_ALL[0] = False
+    # Regression: collapsed sections must stay collapsed on screen (content-visibility only for print),
+    # and the Before/After toggle must not change layout (display:none shifted the page) or
+    # use a radio outside the viewport (focusing it scrolled the page).
+    screen_css = page.split("@media print")[0]
+    assert "content-visibility" not in screen_css, "closed <details> would render their content"
+    assert ".vr{position:fixed" in page, "toggle radios must be fixed so focus never scrolls"
+    toggle_rules = [r for r in re.findall(r"#v-(?:before|after):checked~main[^{]*\{[^}]*\}", page) if "visibility" in r or "display" in r]
+    assert toggle_rules and all("display:none" not in r for r in toggle_rules), "toggle must hide with visibility, not display"
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
     assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"

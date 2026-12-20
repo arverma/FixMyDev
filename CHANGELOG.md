@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: collapsible sections did not collapse on screen (a print-only `content-visibility` rule leaked into screen styles), and the Before/After toggle made the page jump (it hid elements with `display:none`, changing page height, and focused a hidden radio above the viewport). Print rule is now print-only, toggle uses `visibility` and a fixed radio. Regression tests added.
 - Report polish: health ring (areas healthy/fixed), CSS-only Before/After toggle, required copy-paste next prompts for the agent, compact phone header, larger touch target for the info button, partial/blocked areas must say what blocks them, `--share` (redacts private terms, home paths, host) and `--open-all` (for PDF) flags. Tests and playbook updated.
 - Redesign (from a beginner-persona review): the report now opens with a verdict banner and reassurance badges, then a "Do this next" card; headline numbers are run totals only; per-area rows merge bars and status (the repeated status-tile section is gone); the "0 → 0" card is replaced by badges; after-bars are green when fixed and amber when still open. `verdict` and `next` are required. The renderer warns about unexplained jargon, and the reporting playbook adds plain-language rules.
 - Fix: the dashboard's info note did not close when clicking outside it (it was a `<details>` popover). It is now a focusable element, so click/tap opens it and clicking elsewhere closes it, still with no scripts. Regression test added.
