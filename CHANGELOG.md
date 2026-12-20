@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report data (2026-12-21): Python 3.12 certificates fixed, pcre2 upgraded, 19 other environments and Apple's Python scanned read-only (3,654 findings, none fixed yet). The report now lists them as open, with new next steps.
 - Rename: the skill is now `fixmydev` (folder `skills/fixmydev`, `name:` in SKILL.md, Codex display name, prompts, LICENSE and README title), so the repo, skill and docs share one name. If you installed the old `developer-workstation-advisor` folder, delete it and install `skills/fixmydev`. Older entries below keep the old name on purpose.
 - The real-world case study is now the single published report (Pages root, source `docs/report.json`); the sample page is gone, and `assets/sample-report.json` stays as test data. Case study: 1,375 Python findings to 63 on one Mac, with upgrade, repair, disk and backup tables, a "left alone on purpose" list and a "How we know" strip. One short note says where the numbers come from. Renderer gains optional `phases`, `tables` (before/after rows, collapsible, stack on phones), `proof`, `bar_scale: "row"`, `ring_label`, a `kept` status and per-`group` bar scales; the health ring counts the first group only; later groups start collapsed; timeline entries are capitalised. Tests keep the page in sync and free of private terms. Fix: the badge said "Nothing broke" although an autoremove had removed kubectl (restored); it now says "Nothing left broken".
 - `--share` also hides Windows home paths (`C:\Users\name`, `D:/Users/name`). Windows stays unsupported; CONTRIBUTING asks for a tester.

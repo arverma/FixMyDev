@@ -1,13 +1,13 @@
 {
  "title": "FixMyDev: Real-World Case Study",
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "host": "macOS (Apple Silicon)",
  "mode": "Real machine",
  "verdict": {
   "level": "attention",
-  "text": "Mostly fixed: 1 environment still needs its team"
+  "text": "Main setups fixed. 20 other Python setups still have known problems"
  },
- "headline": "Python security findings went from 1,375 to 63 on one real Mac, with no workflow left broken. 88 packages with known problems were cleared, hundreds of unused packages removed, broken tools repaired and old software replaced.",
+ "headline": "Python security findings went from 1,375 to 63 in the four main setups on one real Mac, with no workflow left broken. A read-only scan the next day of 19 other environments and Apple's built-in Python then found 3,654 more findings. They are not fixed yet.",
  "badges": [
   {
    "text": "✔ Nothing left broken",
@@ -22,7 +22,7 @@
    "tone": "warn"
   },
   {
-   "text": "◐ About 16 environments not scanned",
+   "text": "◐ 3,654 findings in other setups, not fixed",
    "tone": "warn"
   }
  ],
@@ -33,20 +33,20 @@
   }
  ],
  "next": [
-  "Ask the project team to review the open issue about the 63 remaining problems.",
-  "Scan the other project environments (about 16) in audit-only mode. They were never checked.",
-  "Fix Python 3.12's missing certificates if you plan to use it."
+  "Decide which of the 19 other Python environments you still use. Back up, then delete the dead ones and update the rest.",
+  "Ask the project team to review the open issue about the 63 remaining problems in Project environment A.",
+  "Uninstall the Python packages you no longer need from Apple's built-in Python, after a backup."
  ],
  "prompts": [
   {
-   "label": "Scan the other project environments (read-only)",
-   "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
-   "text": "Use the fixmydev skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then write a report.json with the results and render report.html."
+   "label": "Clean up the other Python environments",
+   "why": "19 environments have 2,811 findings and nobody has looked at them yet. Many are probably old or unused.",
+   "text": "Use the fixmydev skill. A read-only scan found known security problems in 19 of my Python virtual environments (2,811 findings). Without changing anything, list each environment with its project folder, size, last-modified date and number of findings, and tell me which look unused. Then propose, one environment at a time, whether to delete it or update it. Save a package list as a backup before each change and wait for my yes."
   },
   {
-   "label": "Fix Python 3.12's missing certificates",
-   "why": "Python 3.12 cannot download anything until this is fixed. Needed only if you plan to use it.",
-   "text": "Use the fixmydev skill. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification."
+   "label": "Tidy Apple's built-in Python packages",
+   "why": "Apple's Python has 843 findings, mostly in packages installed into its system folders. Most are probably not needed.",
+   "text": "Use the fixmydev skill. Apple's built-in Python 3.9 has 843 known security findings, mostly in packages installed under /Library/Python/3.9 and my user Library folder. Without changing anything, list those packages, tell me which ones something on my Mac actually needs, and propose an uninstall list. Back up a package list first and wait for my approval before removing anything."
   }
  ],
  "kpis": [
@@ -219,27 +219,23 @@
    "note": "30 of 72 checked; the scanner skipped 42"
   },
   {
-   "target": "About 16 other project environments",
-   "state": "not_checked"
+   "target": "19 other Python environments",
+   "state": "partial",
+   "note": "scanned read-only on 2026-12-21: 2,811 findings, none fixed yet. Includes Google Cloud's managed environment (5 findings, confirmed)"
   },
   {
-   "target": "Apple's built-in Python",
-   "state": "not_checked"
-  },
-  {
-   "target": "A Google Cloud managed Python environment",
-   "state": "not_checked",
-   "note": "5 findings at an earlier scan, not re-checked"
+   "target": "Apple's built-in Python 3.9",
+   "state": "partial",
+   "note": "scanned read-only on 2026-12-21: 843 findings in three folders, none fixed yet"
   }
  ],
  "limits": [
   "Some numbers come from logs written at the time and were not re-measured: disk sizes, backup sizes, the 28 Homebrew findings, R, Tcl/Tk, Hidden Bar, the Poetry export plugin, SBT and the 110-step count. Marked rows say which. The rest was confirmed again when this report was made: the 1,180-finding scan log, package count, pip check, tool versions, taps, Java, Freelens, kubectl and the removed packages.",
-  "The 1,375 total is a sum of scans taken at different times on different environments. It is not one scan. Rows repeat advisory IDs.",
+  "The 1,375 total covers the four main setups only. It is a sum of scans taken at different times on different environments. It is not one scan. Rows repeat advisory IDs.",
+  "The 3,654 findings in other environments and Apple's Python come from one scan on 2026-12-21. Many may sit in old or unused environments. None are fixed.",
   "The Homebrew scanner skipped 42 of 72 packages. 0 reported does not mean 0 vulnerabilities.",
   "No total disk-space figure is claimed. No baseline was taken at the start, and large backups and Freelens were added.",
   "The PostgreSQL backups were created but a restore was never tested.",
-  "About 16 other project environments, Apple's built-in Python and a Google Cloud managed Python environment are not covered.",
-  "Python 3.12 still has no certificate bundle, so downloads fail there.",
   "The skill has only been run with Claude on one Mac. Linux and Codex are untested.",
   "Data sent outside the Mac: public package names and versions only, to OSV and PyPI, with consent."
  ],
@@ -251,6 +247,10 @@
   {
    "change": "Package-list changes",
    "how": "Package lists and a restore file are in a private backup folder. Reinstall from them"
+  },
+  {
+   "change": "Python 3.12 certificates",
+   "how": "Delete the cert.pem link in Python 3.12's etc/openssl folder and uninstall certifi from that Python. The package list from before is in the private backup folder"
   }
  ],
  "glossary": [
@@ -311,6 +311,31 @@
  "ring_label": "main scans clean or fixed",
  "tables_title": "Upgrades, repairs and disk space",
  "tables": [
+  {
+   "title": "Found later, not fixed yet",
+   "hint": "A read-only scan on 2026-12-21. Findings are scanner lines, not distinct vulnerabilities. Many environments may be old or unused.",
+   "headers": [
+    "Where",
+    "Before",
+    "Now"
+   ],
+   "rows": [
+    {
+     "name": "19 other Python environments",
+     "before": "Never scanned",
+     "after": "2,811 findings in 285 packages (largest single environment: 475)",
+     "status": "pending",
+     "note": "Nothing changed yet. Next step is deciding which ones are still used"
+    },
+    {
+     "name": "Apple's built-in Python 3.9",
+     "before": "Never scanned",
+     "after": "843 findings in 59 packages",
+     "status": "pending",
+     "note": "696 in the system folder, 120 in the user folder, 27 in Apple's tools. Nothing changed yet"
+    }
+   ]
+  },
   {
    "title": "Tools upgraded",
    "hint": "Versions before and after. All re-checked when this report was made, except the two rows marked as recorded.",
@@ -391,6 +416,12 @@
      "name": "Kubernetes app",
      "before": "OpenLens 6.5.2-366 (discontinued)",
      "after": "Freelens 2.1.0, plus the GKE sign-in plugin"
+    },
+    {
+     "name": "pcre2",
+     "before": "10.49 (outdated)",
+     "after": "10.50",
+     "note": "Re-checked: grep, ripgrep, Java, R and Maven still work"
     }
    ]
   },
@@ -402,6 +433,11 @@
     "After"
    ],
    "rows": [
+    {
+     "name": "Python 3.12 certificates",
+     "before": "Missing: downloads failed",
+     "after": "Working. HTTPS download checked with verification left on"
+    },
     {
      "name": "Java command",
      "before": "Broken",

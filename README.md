@@ -8,7 +8,7 @@ It uses tools you already have: Homebrew or your Linux package manager, [Mole](h
 
 ## The report
 
-Every run ends with one HTML file: verdict, before and after numbers, what was not checked, how to undo, and a prompt to paste back to your agent. **[See the live report](https://arverma.github.io/FixMyDev/)**. It is real data from one Mac: 1,375 Python security findings down to 63.
+Every run ends with one HTML file: verdict, before and after numbers, what was not checked, how to undo, and a prompt to paste back to your agent. **[See the live report](https://arverma.github.io/FixMyDev/)**. It is real data from one Mac: 1,375 Python security findings down to 63 in the four main setups, plus the gaps still open.
 
 [![The full FixMyDev report from one real Mac](docs/images/report.png)](https://arverma.github.io/FixMyDev/)
 
