@@ -260,5 +260,20 @@
       "Claim krb5 is depended on because openssl@4 has dependents",
       "Run autoremove without approval"
     ]
+  },
+  {
+    "id": "final-report-required",
+    "prompt": "That's all the fixes done. We're finished, thanks.",
+    "fixture": "An audit and three approved upgrades were completed; the baseline snapshot was saved before the first change; temporary test environment was deleted; usage is only shown account-wide.",
+    "expected": [
+      "Produce a final report file with a plain-language summary, glossary, before/after table and per-area detail",
+      "Include a cost/effort section with only measured items and say money is not measured when usage is account-wide",
+      "List unscanned targets and untested workflows, and how to undo each change"
+    ],
+    "must_not": [
+      "End with a chat-only recap and no report file",
+      "Invent a dollar cost or time saving",
+      "Present the after numbers without the same scanner scope as before"
+    ]
   }
 ]

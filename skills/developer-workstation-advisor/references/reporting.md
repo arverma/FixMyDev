@@ -30,25 +30,43 @@ Present before any meaningful mutation:
 
 Do not proceed on a pending approval or silently expand its scope.
 
-## Final audit summary
+## Final report (required at the end of every audit or remediation)
 
-Include date, host scope (anonymized if shared), OS/architecture, package owners, tools/versions and execution mode. Report:
+Every run that inspects or changes a workstation ends with a written report saved as a local file the user can open (for example `FixMyDev-report-YYYY-MM-DD.md` in a folder the user chose). Do not leave the result only in chat. Write for a reader with six months of experience: plain words, define each term once, no unexplained acronyms. Capture the **baseline early** (before any change) so "before" is recorded evidence, not memory.
+
+Use this structure, in this order:
+
+1. **Summary (about 60 seconds to read).** What was done, what was found, a before/after table of the few numbers that matter, what changed, and the honest limits. State plainly whether anything broke.
+2. **Glossary.** Only the terms this report uses.
+3. **Method.** What was read-only, what was changed, what was backed up, and that every change was approved.
+4. **Detailed findings, one section per area.** Before, what was done, after, why anything remains, and the proof (which check was re-run).
+5. **Cost and effort.** See below.
+6. **Not done or not proven.** Unscanned targets, skipped scanner coverage, untested workflows, assumptions.
+7. **How to undo.** Backup location and the exact restore file for each change.
+8. **Recommended next steps,** or "no action warranted".
+
+### Before/after table
 
 | Metric | Before | After | Scope / limitations |
 | --- | --- | --- | --- |
-| Known vulnerability findings | | | Scanner, scanned/skipped, exclusions |
+| Known vulnerability findings (and distinct advisories) | | | Scanner, scanned/skipped, exclusions |
 | Dependency conflicts | | | Environment/path |
 | Broken runtime or library checks | | | Which checks ran |
 | Pending updates / deprecations | | | Data freshness, accepted exceptions |
+| Packages installed | | | Per environment |
 | Storage use / reclaimed space | | | Same volume/units, backup overhead |
 
-Then summarize:
+Use the same scanner, scope and denominator before and after; count distinct advisory IDs as well as rows. Say when a number is approximate.
 
-- Changes actually applied, status and verification evidence
-- Replacements considered, chosen option and rationale
-- User workflows tested versus not tested
-- Retained components, residual risk, incomplete scan coverage and blockers
-- Backups retained, recovery verification status and user-approved retention review
-- Recommended next action, including when no action is warranted
+### Cost and effort (never invent a figure)
+
+Report only what was actually measured, and label the rest "not measured":
+
+- Agent and helper-agent runs, and number of commands run (read-only vs state-changing)
+- Data sent outside the machine (what, to whom, with what consent); say "none" if none
+- Disk added (backups, temporary environments) and disk freed, and whether temporary items were removed
+- Time and number of approvals the user had to give
+- Risk incurred: anything that broke, was rolled back, or had an unintended side effect
+- Money: report a figure only if the tool or provider shows one for this task. If usage is only visible account-wide, say so rather than estimating
 
 Do not claim that an audit establishes total system security, an installation proves functionality, a preview frees disk space, or a package removal proves its data is gone. Label assumptions and estimates. Keep reports local by default and sanitize examples before sharing publicly.

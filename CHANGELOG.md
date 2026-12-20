@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Feature: every audit or remediation now ends with a written final report file (beginner-readable summary, glossary, before/after table, per-area detail, measured cost and effort, not-checked list, undo steps). Baseline must be captured before the first change. New scenario and checker regression. Motivated by a live run that had no end-of-run report.
 - Fix: runtimes playbook told agents to run `jenv rehash --help`, which performs a rehash on tested jenv instead of printing help. Now uses `jenv help rehash`; regression check and scenario added.
 - Fix: homebrew playbook no longer implies `brew install NAME` records install intent (tested: it only warns); resolve command names to formula names first.
 - Fix (from a live audit-only run): dependency claims must cite a command for that exact package (an agent wrongly inferred krb5 was depended on from openssl@4's reverse deps). Added read-only Homebrew audit hygiene, large-preview handling and Python alias guidance; new scenario.

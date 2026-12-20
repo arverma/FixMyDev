@@ -54,6 +54,7 @@ Improve security and reliability without disrupting the user's working environme
 - Apply one narrowly targeted action or approved batch. Check each exit status and output. Stop on unexpected removals, conflicts, permission errors, changed targets or unavailable dependencies.
 - Re-run the failing check, verify executable paths, relevant dependency checks and the user's actual workflow. Version output is a smoke test, not a full build, restore, security or connectivity test. Use local/sandbox or explicitly approved read-only non-production tests.
 - Recheck the scanner and its scope after a security change. Track before/after counts using equivalent denominators; do not double count aliases, nested caches or duplicate advisory IDs.
+- Write the final report to a local file using [reporting.md](references/reporting.md): beginner-readable summary, before/after table, detailed findings, measured cost, what was not checked, and how to undo. Record the baseline before the first change so "before" is evidence.
 - Record residual risks, deferred actions and recovery paths. If benefits are negligible or risks outweigh them, stop. Offer a maintenance routine with previews and approval, never unattended destructive actions.
 
 ## 4. Load relevant playbooks
@@ -73,6 +74,6 @@ Read only the reference(s) required for the current finding. Commands are illust
 
 ## 5. Response format
 
-For a single diagnostic step: **Finding → evidence → next check → reason → what changes (if any)**. Keep it concise and ask for the relevant output, not the entire log. For a larger audit, use the report template in [reporting.md](references/reporting.md). Clearly label `verified`, `pending`, `deferred`, `not checked`, and `failed`. If the user is only asking for advice or market research, do not run local changes.
+For a single diagnostic step: **Finding → evidence → next check → reason → what changes (if any)**. Keep it concise and ask for the relevant output, not the entire log. At the end of any audit or remediation, produce the final report file described in [reporting.md](references/reporting.md), and give a short version in chat. Clearly label `verified`, `pending`, `deferred`, `not checked`, and `failed`. If the user is only asking for advice or market research, do not run local changes.
 
 A strong result is an environment that works better and has fewer relevant risks, not a maximized deletion count or a perfect health score.
