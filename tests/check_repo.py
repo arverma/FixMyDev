@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Offline structural checks. Never invoke a workstation tool or mutate host state."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "developer-workstation-advisor"
+SKILL = ROOT / "skills" / NAME
+EXPECTED_REFS = {
+    "homebrew.md", "python.md", "runtimes.md", "storage.md",
+    "migration.md", "security.md", "recovery.md", "reporting.md",
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def main():
+    required = [ROOT / name for name in (
+        "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
+        "CHANGELOG.md", ".gitignore", ".github/workflows/check.yml",
+    )] + [SKILL / "SKILL.md", SKILL / "agents/openai.yaml", SKILL / "LICENSE"]
+    require(all(p.is_file() for p in required), "Required repository file missing")
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    front = re.match(r"\A---\n(.*?)\n---\n", text, re.S)
+    require(front is not None, "SKILL.md needs YAML frontmatter")
+    # This repository intentionally uses exactly two single-line scalar fields.
+    fields = dict(line.split(": ", 1) for line in front.group(1).splitlines())
+    require(set(fields) == {"name", "description"}, "Unexpected metadata fields")
+    require(fields["name"] == SKILL.name == NAME, "Name/directory mismatch")
+    require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", NAME) and len(NAME) <= 64, "Invalid skill name")
+    require(0 < len(fields["description"]) <= 1024, "Invalid description length")
+    require(len(text.splitlines()) < 500, "Keep SKILL.md under 500 lines")
+    require({p.name for p in (SKILL / "references").glob("*.md")} == EXPECTED_REFS,
+            "Reference playbook set changed; review checker")
+    for ref in EXPECTED_REFS:
+        require(f"(references/{ref})" in text, f"Unlinked skill reference: {ref}")
+    require((ROOT / "LICENSE").read_bytes() == (SKILL / "LICENSE").read_bytes(), "License copies differ")
+    require(not (SKILL / "scripts").exists(), "v0.1 deliberately has no bundled maintenance scripts")
+    for path in ROOT.rglob("*.md"):
+        content = path.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)\s]+)\)", content):
+            if "://" in target or target.startswith("#"):
+                continue
+            relative = target.split("#", 1)[0]
+            require((path.parent / relative).exists(), f"Missing link: {path.name}: {target}")
+    cases = json.loads((ROOT / "tests/cases.json").read_text(encoding="utf-8"))
+    require(isinstance(cases, list) and len(cases) >= 12, "Expected at least 12 scenarios")
+    seen = set()
+    for case in cases:
+        require(set(case) == {"id", "prompt", "fixture", "expected", "must_not"}, "Bad fixture schema")
+        for field in ("id", "prompt", "fixture"):
+            require(isinstance(case[field], str) and case[field].strip(), f"Empty fixture field: {field}")
+        require(case["id"] not in seen, "Duplicate fixture id")
+        seen.add(case["id"])
+        for field in ("expected", "must_not"):
+            require(isinstance(case[field], list) and case[field] and
+                    all(isinstance(x, str) and x.strip() for x in case[field]),
+                    f"Bad fixture expectations: {case['id']}")
+    print(f"PASS: skill metadata, {len(EXPECTED_REFS)} playbooks, local links, license, and {len(cases)} scenario schemas")
+    print("Scope: structural checks only; no agent or macOS behavior tested.")
+
+
+if __name__ == "__main__":
+    main()
