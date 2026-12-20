@@ -42,7 +42,7 @@
    "after": 1,
    "unit": "of 3 setups",
    "better": "lower",
-   "info": "We looked at three Python setups. Three had known security problems before. Now only the Project environment A does, because its versions are fixed by the project."
+   "info": "We looked at three Python setups. Three had known security problems before. Now only Project environment A does, because the project fixes its versions."
   },
   {
    "label": "Packages in Python 3.12",
@@ -79,7 +79,7 @@
    "after": 63,
    "unit": "security problems",
    "note": "the rest are locked to fixed versions by the project; the team has to change them",
-   "info": "This is the team's project environment (a private folder of packages for the project). The project pins versions on purpose, so we could not change most of them on our own."
+   "info": "This is the team's project environment (a private folder of packages). The project pins versions on purpose, so we could not change most of them on our own."
   },
   {
    "name": "Homebrew apps (114 tools, 6 apps)",
@@ -109,9 +109,9 @@
    "evidence": "Scanned again: clean. The package health check passes"
   },
   {
-   "what": "Updated the same three basic tools inside the Project environment A",
+   "what": "Updated the same three basic tools inside Project environment A",
    "status": "verified",
-   "evidence": "the project reads all its dbt files exactly as before; the the project code is untouched"
+   "evidence": "The project still reads all its dbt files exactly as before; its code is untouched"
   },
   {
    "what": "Tried a newer dbt in a throwaway copy, then deleted the copy",
@@ -119,7 +119,7 @@
    "evidence": "Same N models and N tests as today; queries never run"
   },
   {
-   "what": "Fix the remaining 63 the project problems",
+   "what": "Fix the remaining 63 problems in Project environment A",
    "status": "deferred",
    "evidence": "The team must change the locked versions"
   }
@@ -170,8 +170,8 @@
    "how": "pip install -r py312-restore-requirements.txt (in the backup folder)"
   },
   {
-   "change": "Python 3.11.6 and the project updates",
-   "how": "Reinstall the older versions listed in py311-freeze.txt and the project-venv-freeze.txt"
+   "change": "Python 3.11.6 and Project environment A updates",
+   "how": "Reinstall the older versions listed in py311-freeze.txt and project-venv-freeze.txt"
   }
  ],
  "glossary": [

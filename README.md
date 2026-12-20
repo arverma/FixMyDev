@@ -24,6 +24,31 @@ This skill connects existing tools with a safety-oriented decision process. It h
 
 The skill does not replace these tools. It uses the ones available and suitable for the specific task. It does not administer remote infrastructure, rotate credentials, or perform unattended cleanup.
 
+## The report you get
+
+Every audit or fix run ends with one **self-contained HTML report**, written for a beginner rather than a wall of terminal output. You scan it instead of reading it. *(Screenshots use the bundled sample data.)*
+
+![Top of the report: a verdict banner, health ring, next actions, a copy-paste prompt for your agent, and before/after number cards](docs/images/report-top.png)
+
+![Middle of the report: before/after bars per area, what changed with proof, and what was and was not checked](docs/images/report-details.png)
+
+- **Verdict first.** One colour-coded sentence ("Mostly good: 1 thing still needs the team"), a health ring and reassurance badges, then a short **Do this next** list.
+- **A ready-to-paste next prompt** for the agent that made the report. Each prompt is self-contained, names the scope and mode, and requires your approval before any change.
+- **Every number explains itself.** Tap the ⓘ next to a number to see what it counts and why lower or higher is better. A Before / After toggle compares states.
+- **Honest about coverage.** A "checked vs not checked" ring, skipped scanner targets and untested workflows are shown, so a clean scan never looks broader than it was.
+- **Proof and undo.** Each change lists the re-check that verified it, plus the exact restore step.
+- **Safe to open and share.** One file, no scripts, no network requests, all text escaped. `--share` hides internal project names, home paths and the host line; `--open-all` expands every section for printing to PDF.
+- **Plain language.** The renderer warns when a tool name (pip, dbt, Homebrew and so on) is used without a glossary entry.
+
+The agent records its facts in a small `report.json`, and a bundled stdlib-only script renders it. Try it on the sample data:
+
+```sh
+python3 -I skills/developer-workstation-advisor/scripts/render_report.py \
+  skills/developer-workstation-advisor/assets/sample-report.json sample-report.html
+```
+
+The page shows what the agent recorded and re-checked. Treat it as evidence to review, not a guarantee. Details are in the [reporting playbook](skills/developer-workstation-advisor/references/reporting.md).
+
 ## Workflow
 
 ```mermaid
@@ -112,11 +137,15 @@ developer-workstation-advisor/
 │       ├── SKILL.md
 │       ├── LICENSE
 │       ├── agents/openai.yaml
-│       └── references/        # Eight focused playbooks
+│       ├── references/        # Eight focused playbooks
+│       ├── scripts/render_report.py   # Offline report.json -> report.html renderer
+│       └── assets/sample-report.json  # Generic sample data for the report
 ├── tests/
 │   ├── cases.json             # Synthetic regression prompts and expectations
 │   ├── README.md              # Manual agent evaluation instructions
-│   └── check_repo.py          # Offline structural checks, not behavioral tests
+│   ├── check_repo.py          # Offline structural checks, not behavioral tests
+│   └── test_render.py         # Report renderer tests (escaping, validation, share mode)
+├── docs/images/               # README screenshots of the sample report
 └── .github/workflows/check.yml
 ```
 
@@ -137,6 +166,7 @@ Run the lightweight structural checks (Python 3, standard library only):
 
 ```sh
 python3 tests/check_repo.py
+python3 tests/test_render.py
 ```
 
 The included cases are designed for manual or future automated agent evaluation using synthetic inputs, not real deletion commands. The packaged artifact is structurally validated; behavior on live macOS, Claude Code and Codex still needs independent testing. See [tests/README.md](tests/README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
