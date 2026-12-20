@@ -120,7 +120,7 @@ developer-workstation-advisor/
 └── .github/workflows/check.yml
 ```
 
-The core skill follows the [Agent Skills specification](https://agentskills.io/specification). No bundled destructive scripts; commands are examples to assess and adapt to the actual host.
+The core skill follows the [Agent Skills specification](https://agentskills.io/specification). The only bundled script is an offline report renderer (JSON in, HTML out); no destructive scripts; commands are examples to assess and adapt to the actual host.
 
 ## Safety and limitations
 

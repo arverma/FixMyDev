@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Offline tests for scripts/render_report.py. Writes only to a temp dir."""
+import importlib.util
+import json
+import re
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "developer-workstation-advisor"
+spec = importlib.util.spec_from_file_location("render_report", SKILL / "scripts/render_report.py")
+rr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rr)
+
+
+def expect_error(data, label):
+    try:
+        rr.render(data)
+    except ValueError:
+        return
+    raise AssertionError(f"Expected ValueError: {label}")
+
+
+def main():
+    sample = json.loads((SKILL / "assets/sample-report.json").read_text(encoding="utf-8"))
+    page = rr.render(sample)
+    assert page.startswith("<!doctype html>") and "The numbers that matter" in page, "sample must render"
+    # Self-contained: no scripts, no external loads.
+    assert "<script" not in page.lower(), "report must contain no scripts"
+    assert not re.search(r"(src|href)=[\"']?https?:", page), "report must not load remote resources"
+    assert "default-src 'none'" in page, "report must carry a restrictive CSP"
+    # Untrusted text must be escaped everywhere it can appear.
+    evil = json.loads(json.dumps(sample))
+    payload = "<script>alert(1)</script><img src=x onerror=alert(1)>"
+    evil["title"] = evil["headline"] = payload
+    evil["kpis"][0]["label"] = payload
+    evil["areas"][0]["name"] = evil["areas"][0]["note"] = payload
+    evil["changes"][0]["what"] = evil["changes"][0]["evidence"] = payload
+    evil["coverage"][0]["target"] = payload
+    evil["cost"][0]["value"] = payload
+    evil["limits"][0] = evil["undo"][0]["how"] = evil["glossary"][0]["meaning"] = payload
+    out = rr.render(evil)
+    assert "<script>" not in out and "<img" not in out, "untrusted text was not escaped"
+    # Bad input fails loudly instead of rendering a misleading page.
+    expect_error({"title": "t", "date": "d"}, "missing headline")
+    bad = json.loads(json.dumps(sample)); bad["kpis"][0]["after"] = "0"
+    expect_error(bad, "string where number expected")
+    bad = json.loads(json.dumps(sample)); bad["areas"][0]["status"] = "great"
+    expect_error(bad, "unknown status")
+    # Direction: a count going up must not be shown as good.
+    worse = rr.kpis([{"label": "x", "before": 1, "after": 5}])
+    assert "worse" in worse and "good" not in worse
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp, "r.json"), Path(tmp, "r.html")
+        src.write_text(json.dumps(sample), encoding="utf-8")
+        assert rr.main(["x", str(src), str(dst)]) == 0 and dst.stat().st_size > 2000
+    print("PASS: report renderer (sample, escaping, no scripts/remote loads, validation, direction)")
+
+
+if __name__ == "__main__":
+    main()

@@ -39,7 +39,13 @@ def main():
     for ref in EXPECTED_REFS:
         require(f"(references/{ref})" in text, f"Unlinked skill reference: {ref}")
     require((ROOT / "LICENSE").read_bytes() == (SKILL / "LICENSE").read_bytes(), "License copies differ")
-    require(not (SKILL / "scripts").exists(), "v0.1 deliberately has no bundled maintenance scripts")
+    # Only the offline report renderer may ship as a script; no maintenance scripts.
+    scripts = {p.name for p in (SKILL / "scripts").glob("*")} if (SKILL / "scripts").exists() else set()
+    require(scripts == {"render_report.py"}, "Only render_report.py may be bundled as a script")
+    renderer = (SKILL / "scripts/render_report.py").read_text(encoding="utf-8")
+    require(not re.search(r"^\s*(import|from)\s+(subprocess|socket|urllib|http|requests|os)\b", renderer, re.M),
+            "Renderer must not import process, network or os modules")
+    require((SKILL / "assets/sample-report.json").is_file(), "Missing sample report data")
     for path in ROOT.rglob("*.md"):
         content = path.read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s]+)\)", content):

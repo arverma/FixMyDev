@@ -54,7 +54,7 @@ Improve security and reliability without disrupting the user's working environme
 - Apply one narrowly targeted action or approved batch. Check each exit status and output. Stop on unexpected removals, conflicts, permission errors, changed targets or unavailable dependencies.
 - Re-run the failing check, verify executable paths, relevant dependency checks and the user's actual workflow. Version output is a smoke test, not a full build, restore, security or connectivity test. Use local/sandbox or explicitly approved read-only non-production tests.
 - Recheck the scanner and its scope after a security change. Track before/after counts using equivalent denominators; do not double count aliases, nested caches or duplicate advisory IDs.
-- Write the final report to a local file using [reporting.md](references/reporting.md): beginner-readable summary, before/after table, detailed findings, measured cost, what was not checked, and how to undo. Record the baseline before the first change so "before" is evidence.
+- Write the final report to a local file using [reporting.md](references/reporting.md), as a visual HTML dashboard rendered from `report.json` by `scripts/render_report.py` (Markdown fallback): beginner-readable summary, before/after table, detailed findings, measured cost, what was not checked, and how to undo. Record the baseline before the first change so "before" is evidence.
 - Record residual risks, deferred actions and recovery paths. If benefits are negligible or risks outweigh them, stop. Offer a maintenance routine with previews and approval, never unattended destructive actions.
 
 ## 4. Load relevant playbooks

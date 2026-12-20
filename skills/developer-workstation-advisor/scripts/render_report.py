@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Render a FixMyDev report.json into one self-contained report.html.
+
+Safety: reads one JSON file and writes one HTML file. No network, no shell,
+no workstation changes, standard library only. Every string from the data is
+HTML-escaped (the data may contain text copied from untrusted tool output).
+
+Usage: python3 -I render_report.py report.json [report.html]
+"""
+import html
+import json
+import sys
+from pathlib import Path
+
+STATUS = {  # key -> (label, symbol, css class). Symbol + text, so colour is never the only signal.
+    "fixed": ("Fixed", "✔", "ok"),
+    "healthy": ("Healthy", "✔", "ok"),
+    "verified": ("Verified", "✔", "ok"),
+    "scanned": ("Scanned", "✔", "ok"),
+    "partial": ("Partly fixed", "◐", "warn"),
+    "pending": ("Pending", "…", "warn"),
+    "deferred": ("Deferred", "◐", "warn"),
+    "skipped": ("Skipped", "◌", "muted"),
+    "not_checked": ("Not checked", "◌", "muted"),
+    "failed": ("Failed", "✖", "bad"),
+}
+REQUIRED = ("title", "date", "headline")
+
+
+def e(value):
+    return html.escape(str(value), quote=True)
+
+
+def num(value, where):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{where} must be a number, got {value!r}")
+    return value
+
+
+def fmt(n):
+    return f"{n:g}"
+
+
+def pill(status):
+    if status not in STATUS:
+        raise ValueError(f"Unknown status {status!r}; use one of {sorted(STATUS)}")
+    label, symbol, cls = STATUS[status]
+    return f'<span class="pill {cls}"><span aria-hidden="true">{symbol}</span> {e(label)}</span>'
+
+
+def kpis(items):
+    cards = []
+    for i, k in enumerate(items):
+        b, a = num(k["before"], f"kpis[{i}].before"), num(k["after"], f"kpis[{i}].after")
+        better = k.get("better", "lower")
+        if a == b:
+            cls, arrow, word = "flat", "→", "no change"
+        else:
+            good = (a < b) == (better == "lower")
+            cls, arrow = ("good" if good else "worse"), ("↓" if a < b else "↑")
+            pct = f" ({abs(a - b) / b * 100:.0f}%)" if b else ""
+            word = f"{'down' if a < b else 'up'} {fmt(abs(a - b))}{pct}"
+        unit = e(k.get("unit", ""))
+        cards.append(
+            f'<div class="card kpi {cls}"><div class="label">{e(k["label"])}</div>'
+            f'<div class="big"><span class="was">{fmt(b)}</span><span class="to" aria-hidden="true">→</span>'
+            f'<span class="now">{fmt(a)}</span></div><div class="unit">{unit}</div>'
+            f'<div class="delta">{arrow} {e(word)}</div>'
+            f'<span class="sr">Before {fmt(b)}, after {fmt(a)} {unit}.</span></div>'
+        )
+    return '<div class="grid kpis">' + "".join(cards) + "</div>"
+
+
+def bars(areas):
+    rows = [(i, a) for i, a in enumerate(areas) if "before" in a and "after" in a]
+    if not rows:
+        return ""
+    top = max(num(a["before"], f"areas[{i}].before") for i, a in rows) or 1
+    out = ['<div class="legend"><span><i class="sw b"></i>Before</span><span><i class="sw a"></i>After</span></div>']
+    for i, a in rows:
+        b, af = a["before"], num(a["after"], f"areas[{i}].after")
+        unit = e(a.get("unit", ""))
+        out.append(
+            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(a.get("status", "partial"))}</div>'
+            f'<div class="track"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
+            f'<div class="track"><div class="bar a" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
+            f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
+        )
+    return "".join(out)
+
+
+def estate(areas):
+    tiles = []
+    for a in areas:
+        status = a.get("status", "partial")
+        cls = STATUS[status][2] if status in STATUS else "muted"
+        note = f'<div class="tn">{e(a["note"])}</div>' if a.get("note") else ""
+        tiles.append(f'<div class="tile {cls}"><div class="tt">{e(a["name"])}</div>{pill(status)}{note}</div>')
+    return '<div class="grid tiles">' + "".join(tiles) + "</div>"
+
+
+def donut(coverage):
+    counts = {"ok": 0, "warn": 0, "muted": 0}
+    for c in coverage:
+        st = c.get("state", "not_checked")
+        counts[STATUS[st][2] if st in STATUS else "muted"] += 1
+    total = sum(counts.values())
+    if not total:
+        return ""
+    r, circ, off, parts = 52, 2 * 3.14159265 * 52, 0.0, []
+    for cls in ("ok", "warn", "muted"):
+        if counts[cls]:
+            length = counts[cls] / total * circ
+            parts.append(
+                f'<circle class="seg {cls}" cx="70" cy="70" r="{r}" fill="none" stroke-width="18" '
+                f'stroke-dasharray="{length:.2f} {circ - length:.2f}" stroke-dashoffset="{-off:.2f}" '
+                f'transform="rotate(-90 70 70)"/>'
+            )
+            off += length
+    svg = (f'<svg viewBox="0 0 140 140" width="140" height="140" role="img" '
+           f'aria-label="{counts["ok"]} of {total} targets checked"><title>{counts["ok"]} of {total} targets checked</title>'
+           + "".join(parts) + f'<text x="70" y="66" text-anchor="middle" class="dn">{counts["ok"]}/{total}</text>'
+           f'<text x="70" y="86" text-anchor="middle" class="dl">checked</text></svg>')
+    items = "".join(
+        f'<li>{pill(c.get("state", "not_checked"))} <b>{e(c["target"])}</b>'
+        f'{(" — " + e(c["note"])) if c.get("note") else ""}</li>' for c in coverage)
+    return f'<div class="cov">{svg}<ul class="clean">{items}</ul></div>'
+
+
+def timeline(changes):
+    items = "".join(
+        f'<li>{pill(c.get("status", "pending"))}<div><b>{e(c["what"])}</b>'
+        f'{("<div class=ev>" + e(c["evidence"]) + "</div>") if c.get("evidence") else ""}</div></li>'
+        for c in changes)
+    return f'<ol class="timeline">{items}</ol>'
+
+
+def costs(items):
+    cards = []
+    for c in items:
+        measured = c.get("measured", True)
+        tag = "measured" if measured else "not measured"
+        cards.append(f'<div class="card cost {"" if measured else "nm"}"><div class="label">{e(c["label"])}</div>'
+                     f'<div class="cv">{e(c["value"])}</div><div class="tag">{tag}</div></div>')
+    return '<div class="grid costs">' + "".join(cards) + "</div>"
+
+
+def details(title, body, open_=False):
+    if not body:
+        return ""
+    return f'<details{" open" if open_ else ""}><summary>{e(title)}</summary>{body}</details>'
+
+
+def ul(items):
+    return '<ul class="plain">' + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>" if items else ""
+
+
+def section(title, body, hint=""):
+    if not body:
+        return ""
+    h = f'<p class="hint">{e(hint)}</p>' if hint else ""
+    return f"<section><h2>{e(title)}</h2>{h}{body}</section>"
+
+
+CSS = """
+:root{--bg:#f6f7f9;--fg:#15181d;--mut:#5b6472;--card:#fff;--line:#e2e6ec;--ok:#0f7b45;--okbg:#e3f5ec;--warn:#9a5b00;--warnbg:#fff1d6;--bad:#b3261e;--badbg:#fde6e4;--muted:#5b6472;--mutedbg:#eceff3;--b:#9aa5b5;--a:#1b6ef3}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--fg:#e8ecf2;--mut:#9aa5b5;--card:#181d25;--line:#2a313c;--ok:#4cd08a;--okbg:#123222;--warn:#f0b254;--warnbg:#3a2a0d;--bad:#ff8a80;--badbg:#3d1a18;--muted:#9aa5b5;--mutedbg:#222933;--b:#5b6472;--a:#6aa3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+header.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:24px}
+.hero .meta{color:var(--mut);font-size:14px}.hero h1{margin:4px 0 8px;font-size:28px;line-height:1.2}.hero .head{font-size:20px;margin:8px 0 0}
+h2{font-size:20px;margin:32px 0 4px}.hint{color:var(--mut);margin:0 0 12px;font-size:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card,.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.label{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:34px;font-weight:700;display:flex;align-items:baseline;gap:8px;margin-top:4px}.was{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1px}.to{color:var(--mut);font-size:22px}
+.unit{color:var(--mut);font-size:13px}.delta{margin-top:6px;font-weight:600}
+.kpi.good{border-left:6px solid var(--ok)}.kpi.good .delta{color:var(--ok)}.kpi.worse{border-left:6px solid var(--bad)}.kpi.worse .delta{color:var(--bad)}.kpi.flat{border-left:6px solid var(--b)}
+.pill{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.muted{background:var(--mutedbg);color:var(--muted)}
+.tile.ok{border-top:4px solid var(--ok)}.tile.warn{border-top:4px solid var(--warn)}.tile.bad{border-top:4px solid var(--bad)}.tile.muted{border-top:4px dashed var(--b)}
+.tt{font-weight:700;margin-bottom:6px}.tn{color:var(--mut);font-size:14px;margin-top:6px}
+.barrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.bn{font-weight:700;margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.track{display:flex;align-items:center;gap:8px;margin:4px 0}.track span{font-weight:700;min-width:2.5em}
+.bar{height:16px;border-radius:4px;min-width:3px}.bar.b{background:var(--b)}.bar.a{background:var(--a)}
+.bnote{color:var(--mut);font-size:13px;margin-top:4px}.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.sw.b{background:var(--b)}.sw.a{background:var(--a)}
+.cov{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.cov svg{flex:none}.seg.ok{stroke:var(--ok)}.seg.warn{stroke:var(--warn)}.seg.muted{stroke:var(--b)}.dn{font-size:26px;font-weight:700;fill:var(--fg)}.dl{font-size:11px;fill:var(--mut)}
+ul.clean{list-style:none;padding:0;margin:0;flex:1;min-width:240px}ul.clean li{margin:0 0 8px}
+ol.timeline{list-style:none;padding:0;margin:0}.timeline li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.ev{color:var(--mut);font-size:14px}
+.cost .cv{font-size:20px;font-weight:700;margin-top:4px}.tag{font-size:12px;color:var(--ok);margin-top:4px}.cost.nm .tag{color:var(--warn)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700}
+ul.plain{margin:8px 0 0;padding-left:20px}dl{margin:8px 0 0}dt{font-weight:700;margin-top:8px}dd{margin:0;color:var(--mut)}
+.sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
+@media print{body{background:#fff}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
+"""
+
+
+def render(data):
+    for key in REQUIRED:
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            raise ValueError(f"Missing required text field: {key}")
+    areas = data.get("areas", [])
+    undo = "".join(f"<li><b>{e(u['change'])}</b> — {e(u['how'])}</li>" for u in data.get("undo", []))
+    gloss = "".join(f"<dt>{e(g['term'])}</dt><dd>{e(g['meaning'])}</dd>" for g in data.get("glossary", []))
+    parts = [
+        f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'
+        f'<h1>{e(data["title"])}</h1><p class="head">{e(data["headline"])}</p></header>',
+        section("The numbers that matter", kpis(data["kpis"]) if data.get("kpis") else "",
+                "Green means better. Each card shows before → after."),
+        section("Before and after, by area", bars(areas), "Shorter blue bar is better for counts of problems."),
+        section("Your machine at a glance", estate(areas) if areas else ""),
+        section("What we changed", timeline(data["changes"]) if data.get("changes") else ""),
+        section("What was and wasn't checked", donut(data["coverage"]) if data.get("coverage") else "",
+                "A clean scan only covers what was scanned."),
+        section("What it cost", costs(data["cost"]) if data.get("cost") else "",
+                "Only measured figures are shown as numbers. Nothing is estimated."),
+        details("Not done or not proven", ul(data.get("limits", [])), True),
+        details("How to undo", f'<ul class="plain">{undo}</ul>' if undo else ""),
+        details("Recommended next steps", ul(data.get("next", []))),
+        details("Glossary", f"<dl>{gloss}</dl>" if gloss else ""),
+        '<footer>Generated locally by FixMyDev. This page makes no network requests and contains no scripts. '
+        "It reports what was checked, not a guarantee of total security.</footer>",
+    ]
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
+        f'<title>{e(data["title"])}</title><style>{CSS}</style></head><body><main>{"".join(parts)}</main></body></html>'
+    )
+
+
+def main(argv):
+    if not 2 <= len(argv) <= 3:
+        print(__doc__)
+        return 2
+    src = Path(argv[1])
+    dst = Path(argv[2]) if len(argv) == 3 else src.with_suffix(".html")
+    try:
+        data = json.loads(src.read_text(encoding="utf-8"))
+        out = render(data)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Cannot render report: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    dst.write_text(out, encoding="utf-8")
+    print(f"Wrote {dst}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

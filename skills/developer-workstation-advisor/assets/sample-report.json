@@ -1,0 +1,211 @@
+{
+ "title": "FixMyDev — Workstation Health Report",
+ "date": "2026-12-20",
+ "host": "macOS (Apple Silicon)",
+ "mode": "SAMPLE DATA: Audit, then approved fixes",
+ "headline": "Two of three Python setups went from risky to clean, nothing broke, and one project environment still needs the team.",
+ "kpis": [
+  {
+   "label": "Security findings, Python 3.11.6",
+   "before": 25,
+   "after": 0,
+   "unit": "findings (13 distinct)",
+   "better": "lower"
+  },
+  {
+   "label": "Security findings, Python 3.12",
+   "before": 94,
+   "after": 0,
+   "unit": "findings (about 75 distinct)",
+   "better": "lower"
+  },
+  {
+   "label": "Packages in Python 3.12",
+   "before": 142,
+   "after": 2,
+   "unit": "packages, 140 unused ones removed",
+   "better": "lower"
+  },
+  {
+   "label": "Security findings, Project environment A",
+   "before": 76,
+   "after": 63,
+   "unit": "findings (45 → 41 distinct)",
+   "better": "lower"
+  },
+  {
+   "label": "Things broken by the fixes",
+   "before": 0,
+   "after": 0,
+   "unit": "pip check and dbt parse identical",
+   "better": "lower"
+  }
+ ],
+ "areas": [
+  {
+   "name": "Python 3.11.6 (python.org)",
+   "status": "fixed",
+   "before": 25,
+   "after": 0,
+   "unit": "security findings",
+   "note": "pip, setuptools, certifi upgraded"
+  },
+  {
+   "name": "Python 3.12 (python.org)",
+   "status": "fixed",
+   "before": 94,
+   "after": 0,
+   "unit": "security findings",
+   "note": "140 unused packages removed"
+  },
+  {
+   "name": "Project environment A",
+   "status": "partial",
+   "before": 76,
+   "after": 63,
+   "unit": "security findings",
+   "note": "rest are pinned by the project"
+  },
+  {
+   "name": "Homebrew (114 formulae, 6 casks)",
+   "status": "healthy",
+   "note": "no known vulnerabilities in the 30 packages checked"
+  },
+  {
+   "name": "Homebrew Python 3.11 / 3.14 and 6 uv tools",
+   "status": "healthy",
+   "note": "scanned clean"
+  }
+ ],
+ "changes": [
+  {
+   "what": "Saved a backup of package lists before any change",
+   "status": "verified",
+   "evidence": "<backup folder>"
+  },
+  {
+   "what": "Upgraded pip, setuptools, certifi in Python 3.11.6",
+   "status": "verified",
+   "evidence": "Re-scan clean; 4 venvs still start"
+  },
+  {
+   "what": "Uninstalled 140 unused packages from Python 3.12, upgraded pip",
+   "status": "verified",
+   "evidence": "pip check passes; re-scan clean"
+  },
+  {
+   "what": "Upgraded pip, setuptools, certifi inside the Project environment A",
+   "status": "verified",
+   "evidence": "dbt parse identical before/after (N macros); the project git status clean"
+  },
+  {
+   "what": "Tested a dbt 1.12.8 upgrade in a throwaway environment, then deleted it",
+   "status": "verified",
+   "evidence": "N models, N tests, N sources matched 1.11.11; the warehouse never contacted"
+  },
+  {
+   "what": "Fix the remaining 63 the project findings",
+   "status": "deferred",
+   "evidence": "Needs the team to change version pins"
+  }
+ ],
+ "coverage": [
+  {
+   "target": "Python 3.11.6 (python.org)",
+   "state": "scanned"
+  },
+  {
+   "target": "Python 3.12 (python.org)",
+   "state": "scanned"
+  },
+  {
+   "target": "Project environment A",
+   "state": "scanned"
+  },
+  {
+   "target": "Homebrew Python 3.11, 3.14, 6 uv tools",
+   "state": "scanned"
+  },
+  {
+   "target": "Homebrew packages",
+   "state": "partial",
+   "note": "30 of 72 checked; 42 skipped by the scanner"
+  },
+  {
+   "target": "About 16 other project environments",
+   "state": "not_checked"
+  },
+  {
+   "target": "Apple's Python 3.9.6",
+   "state": "not_checked"
+  }
+ ],
+ "cost": [
+  {
+   "label": "Helper AI agents",
+   "value": "9 (plus the main session)"
+  },
+  {
+   "label": "Live-audit commands",
+   "value": "about 35, all read-only"
+  },
+  {
+   "label": "Data sent outside the Mac",
+   "value": "Public package names and versions only, to OSV and PyPI, with user consent"
+  },
+  {
+   "label": "Disk",
+   "value": "Backups are tiny; temp environment deleted; space freed not measured"
+  },
+  {
+   "label": "Things that broke",
+   "value": "None (jenv shims were rehashed twice by mistake, harmless)"
+  },
+  {
+   "label": "Money",
+   "value": "Cannot be isolated: usage is shown account-wide only",
+   "measured": false
+  }
+ ],
+ "limits": [
+  "About 16 other project environments and Apple's Python were not scanned.",
+  "The project's setup script would rebuild the environment and undo our local upgrades.",
+  "Python 3.12 has no certificate bundle, so downloads fail; not fixed (needs user approval).",
+  "The dbt upgrade test never connected to the warehouse, so queries are untested.",
+  "The skill was tested in Claude only; Codex is untested."
+ ],
+ "undo": [
+  {
+   "change": "Python 3.12 packages removed",
+   "how": "pip install -r py312-restore-requirements.txt (in the backup folder)"
+  },
+  {
+   "change": "Python 3.11.6 and the project upgrades",
+   "how": "Reinstall the older versions listed in py311-freeze.txt and the project-venv-freeze.txt"
+  }
+ ],
+ "next": [
+  "File the the project dependency issue with the team (draft is saved).",
+  "Run Install Certificates.command for Python 3.12 if you will use it.",
+  "Scan the other project environments.",
+  "Try the skill in Codex."
+ ],
+ "glossary": [
+  {
+   "term": "Vulnerability / finding",
+   "meaning": "A publicly reported security hole in a specific package version. One hole can appear on several scanner lines."
+  },
+  {
+   "term": "Virtual environment",
+   "meaning": "A private folder of packages for one project."
+  },
+  {
+   "term": "Pinned",
+   "meaning": "A version fixed in a file so it does not change by itself."
+  },
+  {
+   "term": "Scanner",
+   "meaning": "A tool that compares your installed versions to a public list of known holes."
+  }
+ ]
+}

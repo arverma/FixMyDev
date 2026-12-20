@@ -16,3 +16,5 @@ jobs:
           persist-credentials: false
       - name: Validate repository structure
         run: python3 tests/check_repo.py
+      - name: Test report renderer
+        run: python3 tests/test_render.py

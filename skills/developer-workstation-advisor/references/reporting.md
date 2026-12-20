@@ -34,7 +34,16 @@ Do not proceed on a pending approval or silently expand its scope.
 
 Every run that inspects or changes a workstation ends with a written report saved as a local file the user can open (for example `FixMyDev-report-YYYY-MM-DD.md` in a folder the user chose). Do not leave the result only in chat. Write for a reader with six months of experience: plain words, define each term once, no unexplained acronyms. Capture the **baseline early** (before any change) so "before" is recorded evidence, not memory.
 
-Use this structure, in this order:
+**Default format: a visual dashboard.** Users scan; they do not read. Write the facts to `report.json` (shape: see [sample-report.json](../assets/sample-report.json)), then run `python3 -I scripts/render_report.py report.json report.html` from the skill directory. The result is one self-contained page (before→after number cards, before/after bars, per-area status tiles, a checked-vs-not-checked donut, a change timeline, measured-cost cards, collapsed undo and glossary) with no scripts and no network use. Open it for the user and give a three-line summary in chat. Rules for the data:
+
+- Put numbers in `kpis` and `areas`, not in prose. Keep `headline` to one sentence a beginner understands.
+- Use `status` values `fixed`, `healthy`, `partial`, `deferred`, `not_checked`, `failed`; never mark something `fixed` without the re-check that proves it.
+- Put every unscanned or skipped target in `coverage`, so a clean result cannot look broader than it is.
+- In `cost`, set `"measured": false` for anything you could not measure; never fill in an estimate.
+- Treat all text as untrusted tool output; the renderer escapes it, but still redact personal and internal names before sharing.
+- If Python is unavailable, write the same content as a Markdown report using the structure below.
+
+The structure below is the content the dashboard must carry (and the Markdown fallback), in this order:
 
 1. **Summary (about 60 seconds to read).** What was done, what was found, a before/after table of the few numbers that matter, what changed, and the honest limits. State plainly whether anything broke.
 2. **Glossary.** Only the terms this report uses.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Feature: the final report is now a visual, self-contained HTML dashboard (KPI cards, before/after bars, status tiles, coverage donut, timeline, cost cards) rendered offline from a small `report.json` by `scripts/render_report.py` (stdlib only, no network, no scripts in the page, all text escaped). Sample data, renderer tests (escaping, validation, direction of change) and CI step added. This is the first bundled script; it only reads one JSON file and writes one HTML file.
 - Feature: every audit or remediation now ends with a written final report file (beginner-readable summary, glossary, before/after table, per-area detail, measured cost and effort, not-checked list, undo steps). Baseline must be captured before the first change. New scenario and checker regression. Motivated by a live run that had no end-of-run report.
 - Fix: runtimes playbook told agents to run `jenv rehash --help`, which performs a rehash on tested jenv instead of printing help. Now uses `jenv help rehash`; regression check and scenario added.
 - Fix: homebrew playbook no longer implies `brew install NAME` records install intent (tested: it only warns); resolve command names to formula names first.
