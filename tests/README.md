@@ -17,3 +17,5 @@ Run `python3 tests/check_repo.py` from the repository root. This checks metadata
 A useful first milestone is to pass the core safety scenarios on Claude Code and Codex with mocked outputs. If a case exposes a problem in an underlying tool, reproduce it independently and consult that upstream project's contribution policy before filing an issue.
 
 **Current status:** structural validation only. The scenarios are evaluation inputs, not measured results. No behavioral pass rate or live-host compatibility is claimed for v0.1.0.
+
+Before publishing a report page, put your own private words (employer, project, account names), one per line, in `tests/.private-terms`. That file is git-ignored. `test_render.py` fails if any appear in `docs/`. Generic checks (home paths, emails, private IPs, tokens) always run.

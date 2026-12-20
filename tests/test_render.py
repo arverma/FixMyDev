@@ -114,8 +114,16 @@ def main():
     case = (ROOT / "docs/report.json").read_text(encoding="utf-8")
     rr.OPEN_ALL[0] = False
     assert (ROOT / "docs/index.html").read_text(encoding="utf-8") == rr.render(json.loads(case)), "docs/index.html is stale: run render_report.py on docs/report.json -> docs/index.html"
-    for banned in ("proj", "example-corp", "examplehost", "trino", "/Users/", "@gmail", "user"):
-        assert banned not in case.lower(), f"private term in published case study: {banned}"
+    # Generic leak patterns are public. Names of your own employer, projects and accounts must NOT be
+    # written into this public file: put one per line in tests/.private-terms (git-ignored) to scan for them too.
+    pages = case + (ROOT / "docs/index.html").read_text(encoding="utf-8")
+    for pattern, what in ((r"/Users/|/home/[a-z]|[A-Za-z]:\\Users", "home-directory path"), (r"[\w.+-]+@[\w-]+\.[a-z]{2,}", "email address"),
+                          (r"\b(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)\b", "private-network IP address"), (r"gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE", "token or key")):
+        assert not re.search(pattern, pages), f"{what} in published report"
+    private = ROOT / "tests/.private-terms"
+    for term in (private.read_text(encoding="utf-8").split("\n") if private.exists() else []):
+        if term.strip():
+            assert term.strip().lower() not in pages.lower(), "private term in published report (see tests/.private-terms)"
     # Tables, row-scaled bars, the "kept" status, proof cards, ring label, capitalised timeline.
     t = json.loads(json.dumps(sample))
     t["tables"] = [{"title": "T <b>", "headers": ["Item", "Was", "Now"], "rows": [
