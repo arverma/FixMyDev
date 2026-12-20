@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "developer-workstation-advisor"
+NAME = "fixmydev"
 SKILL = ROOT / "skills" / NAME
 EXPECTED_REFS = {
     "homebrew.md", "python.md", "runtimes.md", "storage.md",

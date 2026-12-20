@@ -1,9 +1,9 @@
 ---
-name: developer-workstation-advisor
+name: fixmydev
 description: Audit, diagnose, modernize and safely maintain a developer workstation on macOS (Homebrew) or Linux (apt, dnf, pacman and others). Use for package vulnerabilities, deprecated applications and maintained open-source replacements, dependency conflicts, broken runtimes or library links, Python environment isolation, developer cache cleanup, or migration planning. Combine existing tools such as Homebrew, Mole, pip-audit, uv and native commands. Default to non-destructive inspection; research alternatives, explain risk and coverage, seek approval for targeted changes, back up important data and verify functionality. Also use when reviewing maintenance logs without local shell access. Do not use for managing remote infrastructure or executing unattended cleanup.
 ---
 
-# Developer Workstation Advisor
+# FixMyDev
 
 Improve security and reliability without disrupting the user's working environment. Prefer existing trusted tools over writing another package manager or cleaner. A warning is evidence to investigate, not an instruction to fix it. A replacement that preserves the workflow is often more valuable than a removal.
 

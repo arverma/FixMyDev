@@ -227,7 +227,7 @@
   {
    "label": "Scan the other project environments (read-only)",
    "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
-   "text": "You created the FixMyDev report at <path to report.json> on 2026-12-20. Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List the other Python virtual environments (about 16) and Apple's built-in Python 3.9.6, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell the user exactly what will be sent and wait for the user's yes. Save a baseline first, then update report.json with the new results and re-render report.html."
+   "text": "You created the FixMyDev report at <path to report.json> on 2026-12-20. Use the fixmydev skill in AUDIT-ONLY mode. List the other Python virtual environments (about 16) and Apple's built-in Python 3.9.6, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell the user exactly what will be sent and wait for the user's yes. Save a baseline first, then update report.json with the new results and re-render report.html."
   },
   {
    "label": "Fix Python 3.12's missing certificates",

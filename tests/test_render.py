@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "developer-workstation-advisor"
+SKILL = ROOT / "skills" / "fixmydev"
 spec = importlib.util.spec_from_file_location("render_report", SKILL / "scripts/render_report.py")
 rr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rr)

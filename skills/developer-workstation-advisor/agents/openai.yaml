@@ -1,6 +1,0 @@
-interface:
-  display_name: "Developer Workstation Advisor"
-  short_description: "Audit, modernize and safely maintain developer workstations"
-  default_prompt: "Use $developer-workstation-advisor to audit this machine without changing anything. Prioritize security, reliability and maintained alternatives."
-policy:
-  allow_implicit_invocation: true

@@ -1,4 +1,4 @@
-# Developer Workstation Advisor
+# FixMyDev
 
 An Agent Skill that helps Claude Code, Codex and other coding agents audit, secure and clean up a developer machine. It checks first, asks before every change, and ends with a report you can scan in a minute.
 
@@ -30,8 +30,8 @@ Every run ends with one HTML file. You scan it. You do not read it line by line.
 The agent writes the facts to a small `report.json`. A stdlib-only script renders it:
 
 ```sh
-python3 -I skills/developer-workstation-advisor/scripts/render_report.py \
-  skills/developer-workstation-advisor/assets/sample-report.json sample-report.html
+python3 -I skills/fixmydev/scripts/render_report.py \
+  skills/fixmydev/assets/sample-report.json sample-report.html
 ```
 
 Note: the report shows what the agent recorded and re-checked. Review it. It is not a guarantee.
@@ -41,7 +41,7 @@ Note: the report shows what the agent recorded and re-checked. Review it. It is 
 | Platform | Support | Notes |
 | --- | --- | --- |
 | macOS (Apple Silicon or Intel) | Tested on one Mac | Homebrew, Mole, Python, runtimes, caches |
-| Linux (apt, dnf, pacman, zypper, apk) | Playbook only, **not tested on a real host** | See [linux.md](skills/developer-workstation-advisor/references/linux.md). Commands are from upstream docs. Check each against the installed `--help` |
+| Linux (apt, dnf, pacman, zypper, apk) | Playbook only, **not tested on a real host** | See [linux.md](skills/fixmydev/references/linux.md). Commands are from upstream docs. Check each against the installed `--help` |
 | Windows | Not supported | The skill gives a scoped diagnosis only, no commands |
 
 The report renderer is plain Python 3 and has no OS-specific code. The test suite has only run on macOS so far. If you try it on Linux, please open an issue with what worked and what broke.
@@ -78,29 +78,29 @@ Read the skill and its references first. These commands refuse to overwrite an e
 
 ```sh
 mkdir -p "$HOME/.claude/skills"
-dest="$HOME/.claude/skills/developer-workstation-advisor"
+dest="$HOME/.claude/skills/fixmydev"
 if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
-  cp -R skills/developer-workstation-advisor "$dest"
+  cp -R skills/fixmydev "$dest"
 else
   printf '%s\n' 'Skill already exists; review before updating.'
 fi
 ```
 
-Then run `/developer-workstation-advisor` or ask for it by name. See the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
+Then run `/fixmydev` or ask for it by name. See the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
 
 ### Codex
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
-dest="$HOME/.agents/skills/developer-workstation-advisor"
+dest="$HOME/.agents/skills/fixmydev"
 if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
-  cp -R skills/developer-workstation-advisor "$dest"
+  cp -R skills/fixmydev "$dest"
 else
   printf '%s\n' 'Skill already exists; review before updating.'
 fi
 ```
 
-Pick it with `/skills` or mention `$developer-workstation-advisor`. See the [Codex skills docs](https://developers.openai.com/codex/skills). Other agents that load the same folder format should work too. Follow their own permission rules.
+Pick it with `/skills` or mention `$fixmydev`. See the [Codex skills docs](https://developers.openai.com/codex/skills). Other agents that load the same folder format should work too. Follow their own permission rules.
 
 ## Try it
 
@@ -171,7 +171,7 @@ Small fixes help most: a wrong command, a new safety scenario, a tested Linux di
 ## Repo layout
 
 ```text
-skills/developer-workstation-advisor/
+skills/fixmydev/
 ├── SKILL.md
 ├── references/            # Nine playbooks, including linux.md
 ├── scripts/render_report.py

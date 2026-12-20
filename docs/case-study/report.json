@@ -41,12 +41,12 @@
   {
    "label": "Scan the other project environments (read-only)",
    "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
-   "text": "Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then write a report.json with the results and render report.html."
+   "text": "Use the fixmydev skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then write a report.json with the results and render report.html."
   },
   {
    "label": "Fix Python 3.12's missing certificates",
    "why": "Python 3.12 cannot download anything until this is fixed. Needed only if you plan to use it.",
-   "text": "Use the developer-workstation-advisor skill. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification."
+   "text": "Use the fixmydev skill. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification."
   }
  ],
  "kpis": [
