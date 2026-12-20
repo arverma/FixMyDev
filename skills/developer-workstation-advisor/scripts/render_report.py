@@ -48,6 +48,12 @@ def pill(status):
     return f'<span class="pill {cls}"><span aria-hidden="true">{symbol}</span> {e(label)}</span>'
 
 
+def info(text, label):
+    """Keyboard-focusable, script-free: click/Enter toggles <details>; hover shows it via CSS."""
+    return (f'<details class="info"><summary aria-label="What does {e(label)} mean?">i</summary>'
+            f'<div class="tip" role="note">{e(text)}</div></details>')
+
+
 def kpis(items):
     cards = []
     for i, k in enumerate(items):
@@ -61,8 +67,10 @@ def kpis(items):
             pct = f" ({abs(a - b) / b * 100:.0f}%)" if b else ""
             word = f"{'down' if a < b else 'up'} {fmt(abs(a - b))}{pct}"
         unit = e(k.get("unit", ""))
+        if not isinstance(k.get("info"), str) or not k["info"].strip():
+            raise ValueError(f"kpis[{i}].info is required: say in plain words what this number means")
         cards.append(
-            f'<div class="card kpi {cls}"><div class="label">{e(k["label"])}</div>'
+            f'<div class="card kpi {cls}"><div class="label">{e(k["label"])}{info(k["info"], k["label"])}</div>'
             f'<div class="big"><span class="was">{fmt(b)}</span><span class="to" aria-hidden="true">→</span>'
             f'<span class="now">{fmt(a)}</span></div><div class="unit">{unit}</div>'
             f'<div class="delta">{arrow} {e(word)}</div>'
@@ -80,8 +88,10 @@ def bars(areas):
     for i, a in rows:
         b, af = a["before"], num(a["after"], f"areas[{i}].after")
         unit = e(a.get("unit", ""))
+        tip = a.get("info") or (f"{a.get('unit', 'Count')}: how many there were before our changes (grey bar) and "
+                                "after (blue bar). A shorter blue bar means fewer problems.")
         out.append(
-            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(a.get("status", "partial"))}</div>'
+            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(a.get("status", "partial"))}{info(tip, a["name"])}</div>'
             f'<div class="track"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
             f'<div class="track"><div class="bar a" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
             f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
@@ -124,7 +134,7 @@ def donut(coverage):
     items = "".join(
         f'<li>{pill(c.get("state", "not_checked"))} <b>{e(c["target"])}</b>'
         f'{(" — " + e(c["note"])) if c.get("note") else ""}</li>' for c in coverage)
-    return f'<div class="cov">{svg}<ul class="clean">{items}</ul></div>'
+    return f'<div class="cov"><div class="covsvg">{svg}{info("How many of the places we looked at were actually scanned. A clean result only covers scanned places; grey and amber items were skipped, partly checked or not checked.", "checked count")}</div><ul class="clean">{items}</ul></div>'
 
 
 def timeline(changes):
@@ -178,10 +188,19 @@ h2{font-size:20px;margin:32px 0 4px}.hint{color:var(--mut);margin:0 0 12px;font-
 .cov{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.cov svg{flex:none}.seg.ok{stroke:var(--ok)}.seg.warn{stroke:var(--warn)}.seg.muted{stroke:var(--b)}.dn{font-size:26px;font-weight:700;fill:var(--fg)}.dl{font-size:11px;fill:var(--mut)}
 ul.clean{list-style:none;padding:0;margin:0;flex:1;min-width:240px}ul.clean li{margin:0 0 8px}
 ol.timeline{list-style:none;padding:0;margin:0}.timeline li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.ev{color:var(--mut);font-size:14px}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700}
+details:not(.info){background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700}
 ul.plain{margin:8px 0 0;padding-left:20px}dl{margin:8px 0 0}dt{font-weight:700;margin-top:8px}dd{margin:0;color:var(--mut)}
+.kpi,.barrow,.covsvg{position:relative}
+details.info{display:inline;margin-left:6px;text-transform:none;letter-spacing:0}
+details.info>summary{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mut);color:var(--mut);font:italic 700 12px/1 Georgia,serif;cursor:pointer;list-style:none;vertical-align:middle;user-select:none}
+details.info>summary::-webkit-details-marker{display:none}
+details.info>summary:hover,details.info[open]>summary,details.info>summary:focus-visible{background:var(--a);border-color:var(--a);color:#fff;outline:none}
+details.info>summary:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 40%,transparent)}
+.tip{display:none;position:absolute;left:8px;right:8px;top:46px;z-index:5;background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 12px;font:400 14px/1.45 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+details.info[open] .tip,details.info:hover .tip{display:block}
+.covsvg .tip{left:0;right:auto;width:260px;top:150px}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
-@media print{body{background:#fff}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
+@media print{body{background:#fff}details.info{display:none}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
 """
 
 
@@ -206,7 +225,7 @@ def render(data):
         details("How to undo", f'<ul class="plain">{undo}</ul>' if undo else ""),
         details("Recommended next steps", ul(data.get("next", []))),
         details("Glossary", f"<dl>{gloss}</dl>" if gloss else ""),
-        '<footer>Generated locally by FixMyDev. This page makes no network requests and contains no scripts. '
+        '<footer>Hover or click the <b>i</b> next to a number to see what it means. Generated locally by FixMyDev. This page makes no network requests and contains no scripts. '
         "It reports what was checked, not a guarantee of total security.</footer>",
     ]
     return (

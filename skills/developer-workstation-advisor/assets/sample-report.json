@@ -10,35 +10,40 @@
    "before": 25,
    "after": 0,
    "unit": "findings (13 distinct)",
-   "better": "lower"
+   "better": "lower",
+   "info": "Each finding is one scanner line saying an installed package version has a publicly known security hole. Fewer is safer. 'Distinct' counts each hole once, because one hole can appear on several lines."
   },
   {
    "label": "Security findings, Python 3.12",
    "before": 94,
    "after": 0,
    "unit": "findings (about 75 distinct)",
-   "better": "lower"
+   "better": "lower",
+   "info": "Same as above, for the Python 3.12 install. It dropped to 0 mostly because we removed 140 packages you said were unused, so their holes went away with them."
   },
   {
    "label": "Packages in Python 3.12",
    "before": 142,
    "after": 2,
    "unit": "packages, 140 unused ones removed",
-   "better": "lower"
+   "better": "lower",
+   "info": "How many packages were installed in this Python. Unused packages add risk and clutter without any benefit, so fewer is better. Only pip and setuptools (basic tooling) remain."
   },
   {
    "label": "Security findings, Project environment A",
    "before": 76,
    "after": 63,
    "unit": "findings (45 → 41 distinct)",
-   "better": "lower"
+   "better": "lower",
+   "info": "Same kind of count, for the project's own private environment. It only dropped a little because most remaining packages are pinned to fixed versions by the project; changing those is a team decision."
   },
   {
    "label": "Things broken by the fixes",
    "before": 0,
    "after": 0,
    "unit": "pip check and dbt parse identical",
-   "better": "lower"
+   "better": "lower",
+   "info": "How many things stopped working because of our changes. We re-ran pip check and a dbt parse before and after; the results were identical, so this stays at 0."
   }
  ],
  "areas": [

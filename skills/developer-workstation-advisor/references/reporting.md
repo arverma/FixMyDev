@@ -37,6 +37,7 @@ Every run that inspects or changes a workstation ends with a written report save
 **Default format: a visual dashboard.** Users scan; they do not read. Write the facts to `report.json` (shape: see [sample-report.json](../assets/sample-report.json)), then run `python3 -I scripts/render_report.py report.json report.html` from the skill directory. The result is one self-contained page (before→after number cards, before/after bars, per-area status tiles, a checked-vs-not-checked donut, a change timeline, collapsed undo and glossary) with no scripts and no network use. Open it for the user and give a three-line summary in chat. Rules for the data:
 
 - Put numbers in `kpis` and `areas`, not in prose. Keep `headline` to one sentence a beginner understands.
+- Every `kpis` entry needs an `info` sentence (the renderer refuses to build without it): say in plain words what the number counts, why lower or higher is better, and any catch (for example, rows versus distinct advisories). Areas may add their own `info`; otherwise a generic explanation is shown. The page shows it behind an "i" button (hover or click; keyboard works).
 - Use `status` values `fixed`, `healthy`, `partial`, `deferred`, `not_checked`, `failed`; never mark something `fixed` without the re-check that proves it.
 - Put every unscanned or skipped target in `coverage`, so a clean result cannot look broader than it is.
 - In `limits`, include data sent outside the machine and any side effects. Do not add token or dollar costs.

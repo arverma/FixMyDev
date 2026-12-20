@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Feature: every number in the dashboard has an "i" button (hover, click or keyboard; no scripts) explaining what it means. `info` text is required for each KPI card; tests cover it.
 - Change: removed the cost/effort section from the final report and dashboard. Token use and price cannot be measured reliably by the agent, so the skill reports none rather than estimate. Data-sent-outside and side-effect disclosures remain in the limits list.
 - Feature: the final report is now a visual, self-contained HTML dashboard (KPI cards, before/after bars, status tiles, coverage donut, timeline, cost cards) rendered offline from a small `report.json` by `scripts/render_report.py` (stdlib only, no network, no scripts in the page, all text escaped). Sample data, renderer tests (escaping, validation, direction of change) and CI step added. This is the first bundled script; it only reads one JSON file and writes one HTML file.
 - Feature: every audit or remediation now ends with a written final report file (beginner-readable summary, glossary, before/after table, per-area detail, measured cost and effort, not-checked list, undo steps). Baseline must be captured before the first change. New scenario and checker regression. Motivated by a live run that had no end-of-run report.

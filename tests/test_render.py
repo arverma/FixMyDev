@@ -33,7 +33,7 @@ def main():
     evil = json.loads(json.dumps(sample))
     payload = "<script>alert(1)</script><img src=x onerror=alert(1)>"
     evil["title"] = evil["headline"] = payload
-    evil["kpis"][0]["label"] = payload
+    evil["kpis"][0]["label"] = evil["kpis"][0]["info"] = payload
     evil["areas"][0]["name"] = evil["areas"][0]["note"] = payload
     evil["changes"][0]["what"] = evil["changes"][0]["evidence"] = payload
     evil["coverage"][0]["target"] = payload
@@ -46,8 +46,11 @@ def main():
     expect_error(bad, "string where number expected")
     bad = json.loads(json.dumps(sample)); bad["areas"][0]["status"] = "great"
     expect_error(bad, "unknown status")
+    assert page.count('class="info"') >= len(sample["kpis"]), "every number needs an info button"
+    bad = json.loads(json.dumps(sample)); del bad["kpis"][0]["info"]
+    expect_error(bad, "kpi without info text")
     # Direction: a count going up must not be shown as good.
-    worse = rr.kpis([{"label": "x", "before": 1, "after": 5}])
+    worse = rr.kpis([{"label": "x", "before": 1, "after": 5, "info": "i"}])
     assert "worse" in worse and "good" not in worse
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp, "r.json"), Path(tmp, "r.html")
