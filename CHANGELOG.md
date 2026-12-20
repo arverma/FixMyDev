@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: `docs/index.html` (rendered from the sample data) is published through GitHub Pages as a live, interactive demo; a test fails if it drifts from `assets/sample-report.json`.
 - Docs: README now shows the report (sample-data screenshots) and explains how it is made, shared and what it does and does not prove.
 - Fix: collapsible sections did not collapse on screen (a print-only `content-visibility` rule leaked into screen styles), and the Before/After toggle made the page jump (it hid elements with `display:none`, changing page height, and focused a hidden radio above the viewport). Print rule is now print-only, toggle uses `visibility` and a fixed radio. Regression tests added.
 - Report polish: health ring (areas healthy/fixed), CSS-only Before/After toggle, required copy-paste next prompts for the agent, compact phone header, larger touch target for the info button, partial/blocked areas must say what blocks them, `--share` (redacts private terms, home paths, host) and `--open-all` (for PDF) flags. Tests and playbook updated.

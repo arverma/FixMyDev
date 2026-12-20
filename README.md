@@ -26,7 +26,7 @@ The skill does not replace these tools. It uses the ones available and suitable 
 
 ## The report you get
 
-Every audit or fix run ends with one **self-contained HTML report**, written for a beginner rather than a wall of terminal output. You scan it instead of reading it. *(Screenshots use the bundled sample data.)*
+Every audit or fix run ends with one **self-contained HTML report**, written for a beginner rather than a wall of terminal output. You scan it instead of reading it. *(Screenshots use the bundled sample data.)* **[Open the live interactive sample](https://arverma.github.io/FixMyDev/)** to try the ⓘ buttons and the Before / After toggle.
 
 ![Top of the report: a verdict banner, health ring, next actions, a copy-paste prompt for your agent, and before/after number cards](docs/images/report-top.png)
 
@@ -145,7 +145,8 @@ developer-workstation-advisor/
 │   ├── README.md              # Manual agent evaluation instructions
 │   ├── check_repo.py          # Offline structural checks, not behavioral tests
 │   └── test_render.py         # Report renderer tests (escaping, validation, share mode)
-├── docs/images/               # README screenshots of the sample report
+├── docs/                      # GitHub Pages: index.html is the rendered sample report
+│   └── images/                # README screenshots of the sample report
 └── .github/workflows/check.yml
 ```
 

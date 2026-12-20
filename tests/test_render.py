@@ -87,6 +87,11 @@ def main():
         assert "SecretCorp" not in shared and "/Users/jane" not in shared and priv["host"] not in shared, "share must redact"
         assert "<details>" not in shared.replace("<details open>", ""), "open-all must open every section"
         rr.OPEN_ALL[0] = False
+    # The published GitHub Pages demo (docs/index.html) must match the sample data exactly.
+    rr.OPEN_ALL[0] = False
+    assert (ROOT / "docs/index.html").read_text(encoding="utf-8") == rr.render(sample), \
+        "docs/index.html is stale: run render_report.py on assets/sample-report.json -> docs/index.html"
+    assert (ROOT / "docs/.nojekyll").exists(), "docs/.nojekyll keeps GitHub Pages from running Jekyll"
     # Regression: collapsed sections must stay collapsed on screen (content-visibility only for print),
     # and the Before/After toggle must not change layout (display:none shifted the page) or
     # use a radio outside the viewport (focusing it scrolled the page).
