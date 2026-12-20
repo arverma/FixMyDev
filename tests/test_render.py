@@ -47,6 +47,10 @@ def main():
     bad = json.loads(json.dumps(sample)); bad["areas"][0]["status"] = "great"
     expect_error(bad, "unknown status")
     assert page.count('class="info"') >= len(sample["kpis"]), "every number needs an info button"
+    # Regression: the note must close on an outside click without scripts. A <details> popover
+    # does not (it only toggles on its own button); a focusable element does (blur closes it).
+    assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"
+    assert ".info:focus .tip" in page, "focus must open the note"
     bad = json.loads(json.dumps(sample)); del bad["kpis"][0]["info"]
     expect_error(bad, "kpi without info text")
     # Direction: a count going up must not be shown as good.
