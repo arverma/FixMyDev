@@ -5,7 +5,9 @@ Safety: reads one JSON file and writes one HTML file. No network, no shell,
 no workstation changes, standard library only. Every string from the data is
 HTML-escaped (the data may contain text copied from untrusted tool output).
 
-Usage: python3 -I render_report.py report.json [report.html]
+Usage: python3 -I render_report.py report.json [report.html] [--share] [--open-all]
+  --share     redact data["private_terms"], home-directory paths and the host line, for sharing
+  --open-all  expand every collapsed section (best for printing to PDF)
 """
 import html
 import json
@@ -50,6 +52,7 @@ def pill(status):
 
 
 _ids = [0]
+OPEN_ALL = [False]
 
 
 def info(text, label):
@@ -97,6 +100,8 @@ def areas_section(areas):
                    '<span><i class="sw warn"></i>After (still open)</span></div>')
     for i, a in enumerate(areas):
         status = a.get("status", "partial")
+        if status in ("partial", "deferred", "failed", "not_checked") and not str(a.get("note", "")).strip():
+            raise ValueError(f"areas[{i}] is {status}: its note must say what is blocking the rest")
         note = f'<div class="bnote">{e(a["note"])}</div>' if a.get("note") else ""
         if "before" not in a or "after" not in a:
             out.append(f'<div class="barrow compact"><div class="bn">{e(a["name"])} {pill(status)}</div>{note}</div>')
@@ -108,8 +113,8 @@ def areas_section(areas):
         unit = e(a.get("unit", ""))
         out.append(
             f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(status)}{info(tip, a["name"])}</div>'
-            f'<div class="track"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
-            f'<div class="track"><div class="bar {tone}" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
+            f'<div class="track tb"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
+            f'<div class="track ta"><div class="bar {tone}" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
             f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
         )
     return "".join(out)
@@ -123,6 +128,44 @@ def verdict(v):
         raise ValueError("verdict must be {level: good|attention|bad, text: one short sentence}")
     symbol, cls = LEVELS[v["level"]]
     return f'<div class="verdict {cls}"><span class="vs" aria-hidden="true">{symbol}</span><span>{e(v["text"])}</span></div>'
+
+
+def ring(areas):
+    if not areas:
+        return ""
+    ok = sum(1 for a in areas if a.get("status") in ("fixed", "healthy"))
+    total = len(areas)
+    circ = 2 * 3.14159265 * 40
+    length = ok / total * circ
+    label = f"{ok} of {total} areas healthy or fixed"
+    return (f'<div class="ringbox"><svg viewBox="0 0 100 100" width="104" height="104" role="img" aria-label="{label}">'
+            f'<title>{label}</title><circle cx="50" cy="50" r="40" fill="none" class="rtrack" stroke-width="12"/>'
+            f'<circle cx="50" cy="50" r="40" fill="none" class="rfill" stroke-width="12" stroke-linecap="round" '
+            f'stroke-dasharray="{length:.2f} {circ - length:.2f}" transform="rotate(-90 50 50)"/>'
+            f'<text x="50" y="56" text-anchor="middle" class="rn">{ok}/{total}</text></svg>'
+            f'<div class="rl">areas healthy<br>or fixed</div></div>')
+
+
+def prompts(items):
+    if not isinstance(items, list) or not items:
+        raise ValueError("prompts is required: give 1-3 complete prompts the user can paste to their agent")
+    cards = []
+    for i, p in enumerate(items[:3]):
+        if not str(p.get("label", "")).strip() or not str(p.get("text", "")).strip():
+            raise ValueError(f"prompts[{i}] needs label and text")
+        why = f'<div class="why">{e(p["why"])}</div>' if p.get("why") else ""
+        cards.append(f'<div class="pcard"><div class="pl">{e(p["label"])}</div>{why}'
+                     f'<pre class="prompt" tabindex="0" aria-label="Prompt to copy: {e(p["label"])}">{e(p["text"])}</pre></div>')
+    return ('<section class="prompts"><h2>Your next prompt</h2>'
+            '<p class="hint">Click a box to select all of it, copy it (Cmd/Ctrl+C), and paste it to the same agent that made this report. '
+            'Each prompt is self-contained, so a fresh chat works too.</p>' + cards[0]
+            + (f'<details{" open" if OPEN_ALL[0] else ""}><summary>{len(cards) - 1} more prompt{"s" if len(cards) > 2 else ""}</summary>' + "".join(cards[1:]) + "</details>"
+               if len(cards) > 1 else "") + "</section>")
+
+
+def toggle():
+    return ('<div class="seg" role="group" aria-label="Compare view">'
+            '<label for="v-both">Before → After</label><label for="v-before">Before</label><label for="v-after">After</label></div>')
 
 
 def badges(items):
@@ -197,7 +240,7 @@ def timeline(changes):
 def details(title, body, open_=False):
     if not body:
         return ""
-    return f'<details{" open" if open_ else ""}><summary>{e(title)}</summary>{body}</details>'
+    return f'<details{" open" if (open_ or OPEN_ALL[0]) else ""}><summary>{e(title)}</summary>{body}</details>'
 
 
 def ul(items):
@@ -252,9 +295,41 @@ ul.plain{margin:8px 0 0;padding-left:20px}dl{margin:8px 0 0}dt{font-weight:700;m
 .todo{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:6px 18px 12px;margin-bottom:8px}
 .todo h2{margin:10px 0 4px}.todo ol{margin:0;padding-left:22px}.todo li{margin:6px 0;font-size:17px;font-weight:600}
 .barrow.compact{padding:10px 14px}.barrow.compact .bn{margin-bottom:0}.barrow.compact .bnote{margin-top:6px}
+.vr{position:absolute;opacity:0;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 12px;background:var(--card)}
+.seg label{padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--mut)}
+#v-both:checked~main label[for=v-both],#v-before:checked~main label[for=v-before],#v-after:checked~main label[for=v-after]{background:var(--a);color:#fff}
+#v-both:focus-visible~main label[for=v-both],#v-before:focus-visible~main label[for=v-before],#v-after:focus-visible~main label[for=v-after]{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent);outline-offset:-3px}
+#v-before:checked~main .now,#v-before:checked~main .to,#v-before:checked~main .delta,#v-before:checked~main .ta{display:none}
+#v-after:checked~main .was,#v-after:checked~main .to,#v-after:checked~main .delta,#v-after:checked~main .tb{display:none}
+#v-before:checked~main .was{color:var(--fg)}
+.herorow{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.herotext{flex:1;min-width:260px}
+.ringbox{text-align:center;flex:none}.rtrack{stroke:var(--line)}.rfill{stroke:var(--ok)}.rn{font-size:24px;font-weight:800;fill:var(--fg)}.rl{font-size:12px;color:var(--mut);line-height:1.3}
+.prompts{margin-top:8px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.pl{font-weight:700}.why{color:var(--mut);font-size:14px;margin:2px 0 8px}
+pre.prompt{margin:8px 0 0;padding:12px;border-radius:8px;background:var(--mutedbg);border:1px dashed var(--b);white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;user-select:all;-webkit-user-select:all;cursor:copy}
+pre.prompt:focus{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent)}
+@media(pointer:coarse){.info{width:36px;height:36px;font-size:16px}.tip{top:56px}}
+@media(max-width:600px){main{padding:12px 10px 48px}header.hero{padding:14px}.hero h1{font-size:21px}.verdict{font-size:17px;padding:10px 12px}.vs{font-size:22px}.hero .head{font-size:15px}.hero .meta{font-size:12px}.ringbox{display:none}.big{font-size:28px}}
+details::details-content{content-visibility:auto}
+@media print{details::details-content{content-visibility:visible}.seg{display:none}pre.prompt{border-style:solid}}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
 @media print{body{background:#fff}.info{display:none}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
 """
+
+
+def redact(value, terms):
+    """Replace private terms and home-directory paths in every string of the data."""
+    if isinstance(value, str):
+        value = re.sub(r"/Users/[^/\s]+", "/Users/[user]", value)
+        for term in terms:
+            value = re.sub(re.escape(term), "[hidden]", value, flags=re.I)
+        return value
+    if isinstance(value, list):
+        return [redact(v, terms) for v in value]
+    if isinstance(value, dict):
+        return {k: redact(v, terms) for k, v in value.items()}
+    return value
 
 
 def render(data):
@@ -267,12 +342,13 @@ def render(data):
     gloss = "".join(f"<dt>{e(g['term'])}</dt><dd>{e(g['meaning'])}</dd>" for g in data.get("glossary", []))
     parts = [
         f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'
-        f'<h1>{e(data["title"])}</h1>{verdict(data.get("verdict"))}<p class="head">{e(data["headline"])}</p>'
-        f'{badges(data.get("badges", []))}</header>',
+        f'<div class="herorow"><div class="herotext"><h1>{e(data["title"])}</h1>{verdict(data.get("verdict"))}'
+        f'<p class="head">{e(data["headline"])}</p>{badges(data.get("badges", []))}</div>{ring(areas)}</div></header>',
         actions(data.get("next")),
-        section("The big picture", kpis(data["kpis"]) if data.get("kpis") else "",
+        prompts(data.get("prompts")),
+        section("The big picture", (toggle() + kpis(data["kpis"])) if data.get("kpis") else "",
                 "Totals across everything we looked at. Green means better. Tap the i for what a number means."),
-        section("Area by area", areas_section(areas), "Shorter bar = fewer problems."),
+        section("Area by area", areas_section(areas), "Shorter bar = fewer problems. Use the Before / After buttons above to compare."),
         section("What we changed", timeline(data["changes"]) if data.get("changes") else ""),
         section("What was and wasn't checked", donut(data["coverage"]) if data.get("coverage") else "",
                 "A clean scan only covers what was scanned."),
@@ -287,18 +363,30 @@ def render(data):
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
-        f'<title>{e(data["title"])}</title><style>{CSS}</style></head><body><main>{"".join(parts)}</main></body></html>'
+        f'<title>{e(data["title"])}</title><style>{CSS}</style></head><body>'
+        '<input class="vr" type="radio" name="view" id="v-both" checked aria-label="Show before and after">'
+        '<input class="vr" type="radio" name="view" id="v-before" aria-label="Show before only">'
+        '<input class="vr" type="radio" name="view" id="v-after" aria-label="Show after only">'
+        f'<main>{"".join(parts)}</main></body></html>'
     )
 
 
 def main(argv):
-    if not 2 <= len(argv) <= 3:
+    flags = {x for x in argv[1:] if x.startswith("--")}
+    args = [x for x in argv if not x.startswith("--")]
+    if not 2 <= len(args) <= 3 or flags - {"--share", "--open-all"}:
         print(__doc__)
         return 2
-    src = Path(argv[1])
-    dst = Path(argv[2]) if len(argv) == 3 else src.with_suffix(".html")
+    src = Path(args[1])
+    dst = Path(args[2]) if len(args) == 3 else src.with_suffix(".html")
     try:
         data = json.loads(src.read_text(encoding="utf-8"))
+        if "--share" in flags:
+            terms = [x for x in data.get("private_terms", []) if isinstance(x, str) and x.strip()]
+            data = redact(data, sorted(terms, key=len, reverse=True))
+            data.pop("host", None)
+            data.pop("private_terms", None)
+        OPEN_ALL[0] = "--open-all" in flags
         out = render(data)
         for word in jargon_warnings(data):
             print(f"Warning: '{word}' is used but not explained in the glossary; add it or reword.", file=sys.stderr)

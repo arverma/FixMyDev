@@ -24,7 +24,7 @@
  ],
  "next": [
   "Ask the team to review the issue we drafted (it explains the 63 remaining problems).",
-  "Scan the other project environments (about 16) — we did not check them.",
+  "Scan your other project environments (about 16) — we did not check them.",
   "Optional: fix Python 3.12's missing certificates if planned to use it."
  ],
  "kpis": [
@@ -60,7 +60,8 @@
    "before": 25,
    "after": 0,
    "unit": "security problems",
-   "note": "updated three basic tools"
+   "note": "updated three basic tools",
+   "info": "The Mac has several Pythons, installed by different tools. This one came from the python.org installer; Homebrew installs its own separate Python. Each keeps its own packages, so each is scanned and fixed on its own."
   },
   {
    "name": "Python 3.12 (installed from python.org)",
@@ -68,7 +69,8 @@
    "before": 94,
    "after": 0,
    "unit": "security problems",
-   "note": "removed 140 unused packages"
+   "note": "removed 140 unused packages",
+   "info": "Same idea: the python.org installer's Python 3.12, a different install from the Homebrew one. Most of its packages were unused."
   },
   {
    "name": "Project environment A",
@@ -76,7 +78,8 @@
    "before": 76,
    "after": 63,
    "unit": "security problems",
-   "note": "the rest are locked to fixed versions by the project; the team has to change them"
+   "note": "the rest are locked to fixed versions by the project; the team has to change them",
+   "info": "This is the team's project environment (a private folder of packages for the project). The project pins versions on purpose, so we could not change most of them on our own."
   },
   {
    "name": "Homebrew apps (114 tools, 6 apps)",
@@ -215,6 +218,26 @@
   {
    "term": "dbt / the warehouse",
    "meaning": "dbt builds data models; the warehouse is the database engine."
+  }
+ ],
+ "private_terms": [
+  "acme-internal"
+ ],
+ "prompts": [
+  {
+   "label": "Scan the other project environments (read-only)",
+   "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
+   "text": "You created the FixMyDev report at <path to report.json> on 2026-12-20. Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List the other Python virtual environments (about 16) and Apple's built-in Python 3.9.6, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell the user exactly what will be sent and wait for the user's yes. Save a baseline first, then update report.json with the new results and re-render report.html."
+  },
+  {
+   "label": "Fix Python 3.12's missing certificates",
+   "why": "Python 3.12 cannot download anything until this is fixed. Needed only if planned to use it.",
+   "text": "Continue from the FixMyDev report at <path to report.json>. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show the user exactly what its Install Certificates.command does and what it will change, then wait for the user's approval. Run it only after the user says yes. Afterwards confirm a download works WITHOUT turning off TLS verification, and update the report."
+  },
+  {
+   "label": "Make the issue ready for the team",
+   "why": "The remaining 63 problems need the team's decision. This tightens the draft; it does not send it.",
+   "text": "Open <path to the issue draft>. Rewrite it so a teammate can understand the problem and the proposed fix in two minutes: a short summary first, then a table of what to change. Keep it a local draft. Do not file it anywhere and do not change any project files."
   }
  ]
 }

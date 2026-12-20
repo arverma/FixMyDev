@@ -36,6 +36,8 @@ def main():
     evil["verdict"]["text"] = payload
     evil["badges"][0]["text"] = payload
     evil["next"][0] = payload
+    evil["prompts"][0]["label"] = evil["prompts"][0]["text"] = evil["prompts"][0]["why"] = payload
+    evil["areas"][0]["info"] = payload
     evil["kpis"][0]["label"] = evil["kpis"][0]["info"] = payload
     evil["areas"][0]["name"] = evil["areas"][0]["note"] = payload
     evil["changes"][0]["what"] = evil["changes"][0]["evidence"] = payload
@@ -62,6 +64,29 @@ def main():
     jar = json.loads(json.dumps(sample)); jar["glossary"] = []; jar["headline"] += " Ran pip and dbt."
     assert {"pip", "dbt"} <= set(rr.jargon_warnings(jar)), "unexplained jargon must be flagged"
     assert "at a glance" not in page, "status tiles duplicate the area rows"
+    # Next-prompt card, health ring, CSS-only before/after toggle.
+    assert 'class="prompt"' in page and "Your next prompt" in page and "user-select:all" in page, "prompt card"
+    assert 'class="ringbox"' in page and page.count('type="radio"') == 3, "ring and toggle radios"
+    bad = json.loads(json.dumps(sample)); del bad["prompts"]
+    expect_error(bad, "no next prompt")
+    bad = json.loads(json.dumps(sample)); bad["prompts"][0]["text"] = " "
+    expect_error(bad, "empty prompt")
+    # A partly-fixed area must say what blocks the rest.
+    bad = json.loads(json.dumps(sample))
+    for a in bad["areas"]:
+        if a["status"] == "partial": a["note"] = ""
+    expect_error(bad, "partial area without a reason")
+    # --share redacts private terms, home paths and the host; --open-all expands sections.
+    priv = json.loads(json.dumps(sample)); priv["private_terms"] = ["SecretCorp"]
+    priv["headline"] += " SecretCorp saw /Users/jane/work."
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp, "p.json"), Path(tmp, "p.html")
+        src.write_text(json.dumps(priv), encoding="utf-8")
+        assert rr.main(["x", str(src), str(dst), "--share", "--open-all"]) == 0
+        shared = dst.read_text(encoding="utf-8")
+        assert "SecretCorp" not in shared and "/Users/jane" not in shared and priv["host"] not in shared, "share must redact"
+        assert "<details>" not in shared.replace("<details open>", ""), "open-all must open every section"
+        rr.OPEN_ALL[0] = False
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
     assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"
