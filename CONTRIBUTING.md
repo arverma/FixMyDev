@@ -9,6 +9,8 @@ Small, evidence-based contributions are welcome. This repository is intended to 
 - Test a workflow on a disposable macOS or Linux VM, or a mocked terminal. Report the OS, version and what was actually tested. Linux testing is the biggest gap.
 - Improve a diagnostic playbook while preserving the approval and recovery gates.
 
+Windows is not supported yet. If you have a Windows machine and want to write and test a `windows.md` playbook, open an issue first so we can agree on scope.
+
 ## Workflow
 
 1. Check existing issues, the relevant skill playbook and official tool docs. For a possible upstream bug, check current upstream issues and whether a fix has already shipped.

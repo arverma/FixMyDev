@@ -322,6 +322,7 @@ def redact(value, terms):
     if isinstance(value, str):
         value = re.sub(r"/Users/[^/\s]+", "/Users/[user]", value)
         value = re.sub(r"/home/[^/\s]+", "/home/[user]", value)
+        value = re.sub(r"([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\s]+", r"\1[user]", value)
         for term in terms:
             value = re.sub(re.escape(term), "[hidden]", value, flags=re.I)
         return value

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--share` also hides Windows home paths (`C:\Users\name`, `D:/Users/name`). Windows stays unsupported; CONTRIBUTING asks for a tester.
 - Linux: new `linux.md` playbook (apt, dnf, pacman, zypper, apk; system Python rules; services, logs, disk; safe library checks), skill and description updated, two Linux scenarios, `/home/<user>` redaction in `--share`. Not tested on a real Linux host.
 - Privacy: removed real project counts and database names from the sample report, demo page and screenshots. README rewritten in a shorter, plainer voice.
 - Docs: `docs/index.html` (rendered from the sample data) is published through GitHub Pages as a live, interactive demo; a test fails if it drifts from `assets/sample-report.json`.
