@@ -112,7 +112,7 @@ def main():
     widths = [float(w) for w in re.findall(r'class="bar [a-z]+" style="width:([0-9.]+)%', out)]
     assert widths and max(widths) <= 100.0, "a bar must never overflow its track (after > before)"
     # phases render and validate; the published case study must stay in sync and free of private terms.
-    assert "How these numbers were produced" in rr.render(json.loads((ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")))
+    assert "About these numbers" in rr.render(json.loads((ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")))
     bad = json.loads(json.dumps(sample)); bad["phases"] = [{"name": "x"}]
     expect_error(bad, "phase without text")
     case = (ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")
@@ -120,6 +120,30 @@ def main():
     assert (ROOT / "docs/case-study/index.html").read_text(encoding="utf-8") == rr.render(json.loads(case)), "case study page is stale"
     for banned in ("proj", "example-corp", "examplehost", "trino", "/Users/", "@gmail", "user"):
         assert banned not in case.lower(), f"private term in published case study: {banned}"
+    # Tables, row-scaled bars, the "kept" status, proof cards, ring label, capitalised timeline.
+    t = json.loads(json.dumps(sample))
+    t["tables"] = [{"title": "T <b>", "headers": ["Item", "Was", "Now"], "rows": [
+        {"name": "<i>x</i>", "before": "1.0", "after": "2.0", "status": "kept"}]},
+        {"title": "Folded", "collapsed": True, "rows": [{"name": "y", "before": "a", "after": "b"}]}]
+    t["proof"] = [{"name": "P", "text": "<script>1</script>"}]
+    t["bar_scale"] = "row"; t["ring_label"] = "my <b>label"
+    t["changes"] = [{"what": "lowercase start", "status": "verified"}]
+    out = rr.render(t)
+    assert '<table class="dt">' in out and 'data-label="Was"' in out and "Kept on purpose" in out
+    assert "&lt;i&gt;x&lt;/i&gt;" in out and "<script" not in out and "my &lt;b&gt;label" in out, "tables/proof/ring must escape"
+    assert "<details><summary>Folded (1 item)</summary>" in out and "How we know" in out
+    assert "<b>Lowercase start</b>" in out, "timeline must capitalise"
+    assert "scaled to its own row" in out
+    two = rr.areas_section([{"name": "big", "before": 1000, "after": 0, "status": "fixed"},
+                            {"name": "small", "before": 4, "after": 2, "status": "partial", "note": "n"}], True)
+    assert 'style="width:100.0%"' in two and 'style="width:50.0%"' in two, "row scale must scale each row to itself"
+    for bad_tables in ([{"title": "x", "rows": []}], [{"title": "x", "headers": ["a"], "rows": [{"name": "n", "before": "b", "after": "c"}]}],
+                       [{"title": "x", "rows": [{"name": "n", "before": "b", "after": "c", "status": "partial"}]}],
+                       [{"title": "x", "rows": [{"name": "n", "before": "", "after": "c"}]}]):
+        bad = json.loads(json.dumps(sample)); bad["tables"] = bad_tables
+        expect_error(bad, "invalid table")
+    case_html = (ROOT / "docs/case-study/index.html").read_text(encoding="utf-8")
+    assert "Nothing left broken" in case_html and "Nothing broke" not in case_html
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
     assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"

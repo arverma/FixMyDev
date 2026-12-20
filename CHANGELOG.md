@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Real-world case study at `docs/case-study/` (Pages: `/case-study/`): 1,375 Python findings to 63 on one Mac, split into manual Phase 1 (before the skill existed) and a FixMyDev Phase 2. Renderer gains optional `phases` and per-`group` bar scales; the health ring counts the first group only; later groups start collapsed. Tests keep the page in sync and free of private terms.
+- Real-world case study at `docs/case-study/` (Pages: `/case-study/`): 1,375 Python findings to 63 on one Mac, with upgrade, repair, disk and backup tables, a "left alone on purpose" list and a "How we know" strip. One short note says where the numbers come from. Renderer gains optional `phases`, `tables` (before/after rows, collapsible, stack on phones), `proof`, `bar_scale: "row"`, `ring_label`, a `kept` status and per-`group` bar scales; the health ring counts the first group only; later groups start collapsed; timeline entries are capitalised. Tests keep the page in sync and free of private terms. Fix: the badge said "Nothing broke" although an autoremove had removed kubectl (restored); it now says "Nothing left broken".
 - `--share` also hides Windows home paths (`C:\Users\name`, `D:/Users/name`). Windows stays unsupported; CONTRIBUTING asks for a tester.
 - Linux: new `linux.md` playbook (apt, dnf, pacman, zypper, apk; system Python rules; services, logs, disk; safe library checks), skill and description updated, two Linux scenarios, `/home/<user>` redaction in `--share`. Not tested on a real Linux host.
 - Privacy: removed real project counts and database names from the sample report, demo page and screenshots. README rewritten in a shorter, plainer voice.

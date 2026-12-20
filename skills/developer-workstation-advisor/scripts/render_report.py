@@ -23,6 +23,7 @@ STATUS = {  # key -> (label, symbol, css class). Symbol + text, so colour is nev
     "partial": ("Partly fixed", "◐", "warn"),
     "pending": ("Pending", "…", "warn"),
     "deferred": ("Deferred", "◐", "warn"),
+    "kept": ("Kept on purpose", "◌", "muted"),
     "skipped": ("Skipped", "◌", "muted"),
     "not_checked": ("Not checked", "◌", "muted"),
     "failed": ("Failed", "✖", "bad"),
@@ -100,6 +101,7 @@ def area_row(i, a, top):
     b, af = num(a["before"], f"areas[{i}].before"), num(a["after"], f"areas[{i}].after")
     tip = a.get("info") or (f"{a.get('unit', 'Count')}: how many there were before our changes (grey bar) and "
                             "after (coloured bar). A shorter bar means fewer problems.")
+    top = max(top or 0, b, af) or 1  # row scale passes top=None: each bar is scaled to its own row
     tone = "ok" if af == 0 or status in ("fixed", "healthy") else "warn"
     unit = e(a.get("unit", ""))
     return (
@@ -110,9 +112,10 @@ def area_row(i, a, top):
     )
 
 
-def areas_section(areas):
+def areas_section(areas, row_scale=False):
     """Rows grouped by optional `group`. Each group has its own bar scale, so one big number
-    (say 1180) cannot flatten the bars of a different unit (say 6 tools or 43 MB)."""
+    (say 1180) cannot flatten the bars of a different unit (say 6 tools or 43 MB).
+    With row_scale every row is scaled to its own before value (best when units are mixed)."""
     groups = {}
     for i, a in enumerate(areas):
         groups.setdefault(a.get("group", ""), []).append((i, a))
@@ -122,7 +125,7 @@ def areas_section(areas):
                    '<span><i class="sw warn"></i>After (still open)</span></div>')
     for n, (name, rows) in enumerate(groups.items()):
         values = [num(a[k], f"areas[{i}].{k}") for i, a in rows for k in ("before", "after") if k in a]
-        top = max(values or [1]) or 1
+        top = None if row_scale else (max(values or [1]) or 1)
         body = "".join(area_row(i, a, top) for i, a in rows)
         if not name:
             out.append(body)
@@ -133,14 +136,51 @@ def areas_section(areas):
     return "".join(out)
 
 
-def phases(items):
+def phases(items, key="phases"):
     cards = []
     for i, p in enumerate(items):
-        if not str(p.get("name", "")).strip() or not str(p.get("text", "")).strip():
-            raise ValueError(f"phases[{i}] needs name and text")
+        if not isinstance(p, dict) or not str(p.get("name", "")).strip() or not str(p.get("text", "")).strip():
+            raise ValueError(f"{key}[{i}] needs name and text")
         who = f'<div class="who">{e(p["who"])}</div>' if p.get("who") else ""
         cards.append(f'<div class="card phase"><div class="pn">{e(p["name"])}</div>{who}<p>{e(p["text"])}</p></div>')
     return '<div class="grid phases">' + "".join(cards) + "</div>"
+
+
+def tables(items):
+    """Compact before/after tables for rows whose values are words or mixed units (versions, sizes).
+    Each: {title, hint?, headers: [name, before, after], collapsed?, rows: [{name, before, after, status?, note?}]}."""
+    out = []
+    for t, tb in enumerate(items):
+        where = f"tables[{t}]"
+        if not isinstance(tb, dict) or not str(tb.get("title", "")).strip():
+            raise ValueError(f"{where} needs a title")
+        heads = tb.get("headers", ["Item", "Before", "After"])
+        if not isinstance(heads, list) or len(heads) != 3 or not all(isinstance(h, str) and h.strip() for h in heads):
+            raise ValueError(f"{where}.headers must be three labels")
+        rows = tb.get("rows")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"{where}.rows must be a non-empty list")
+        body = []
+        for r, row in enumerate(rows):
+            for k in ("name", "before", "after"):
+                if not str(row.get(k, "")).strip():
+                    raise ValueError(f"{where}.rows[{r}] needs {k}")
+            st = row.get("status")
+            if st in ("partial", "deferred", "failed", "not_checked") and not str(row.get("note", "")).strip():
+                raise ValueError(f"{where}.rows[{r}] is {st}: its note must say what is blocking the rest")
+            note = f'<div class="bnote">{e(row["note"])}</div>' if row.get("note") else ""
+            tag = f" {pill(st)}" if st else ""
+            body.append(f'<tr><th scope="row" data-label="{e(heads[0])}">{e(row["name"])}{tag}{note}</th>'
+                        f'<td data-label="{e(heads[1])}">{e(row["before"])}</td>'
+                        f'<td class="after" data-label="{e(heads[2])}">{e(row["after"])}</td></tr>')
+        table = (f'<table class="dt"><thead><tr><th scope="col">{e(heads[0])}</th><th scope="col">{e(heads[1])}</th>'
+                 f'<th scope="col">{e(heads[2])}</th></tr></thead><tbody>{"".join(body)}</tbody></table>')
+        hint = f'<p class="hint">{e(tb["hint"])}</p>' if tb.get("hint") else ""
+        if tb.get("collapsed"):
+            out.append(details(f"{tb['title']} ({len(rows)} item{'s' if len(rows) != 1 else ''})", hint + table))
+        else:
+            out.append(f'<h3 class="grp">{e(tb["title"])}</h3>{hint}{table}')
+    return "".join(out)
 
 
 LEVELS = {"good": ("✔", "ok"), "attention": ("◐", "warn"), "bad": ("✖", "bad")}
@@ -153,7 +193,7 @@ def verdict(v):
     return f'<div class="verdict {cls}"><span class="vs" aria-hidden="true">{symbol}</span><span>{e(v["text"])}</span></div>'
 
 
-def ring(areas):
+def ring(areas, ring_label=""):
     if not areas:
         return ""
     first = areas[0].get("group", "")  # the ring counts the first (main) group only
@@ -163,12 +203,13 @@ def ring(areas):
     circ = 2 * 3.14159265 * 40
     length = ok / total * circ
     label = f"{ok} of {total} areas healthy or fixed"
+    word = e(ring_label) if ring_label else "areas healthy<br>or fixed"
     return (f'<div class="ringbox"><svg viewBox="0 0 100 100" width="104" height="104" role="img" aria-label="{label}">'
             f'<title>{label}</title><circle cx="50" cy="50" r="40" fill="none" class="rtrack" stroke-width="12"/>'
             f'<circle cx="50" cy="50" r="40" fill="none" class="rfill" stroke-width="12" stroke-linecap="round" '
             f'stroke-dasharray="{length:.2f} {circ - length:.2f}" transform="rotate(-90 50 50)"/>'
             f'<text x="50" y="56" text-anchor="middle" class="rn">{ok}/{total}</text></svg>'
-            f'<div class="rl">areas healthy<br>or fixed</div></div>')
+            f'<div class="rl">{word}</div></div>')
 
 
 def prompts(items):
@@ -256,7 +297,7 @@ def donut(coverage):
 
 def timeline(changes):
     items = "".join(
-        f'<li>{pill(c.get("status", "pending"))}<div><b>{e(c["what"])}</b>'
+        f'<li>{pill(c.get("status", "pending"))}<div><b>{e(c["what"][:1].upper() + c["what"][1:])}</b>'
         f'{("<div class=ev>" + e(c["evidence"]) + "</div>") if c.get("evidence") else ""}</div></li>'
         for c in changes)
     return f'<ol class="timeline">{items}</ol>'
@@ -338,6 +379,13 @@ pre.prompt:focus{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent)}
 @media(max-width:600px){main{padding:12px 10px 48px}header.hero{padding:14px}.hero h1{font-size:21px}.verdict{font-size:17px;padding:10px 12px}.vs{font-size:22px}.hero .head{font-size:15px}.hero .meta{font-size:12px}.ringbox{display:none}.big{font-size:28px}}
 @media print{details::details-content{content-visibility:visible}.seg{display:none}pre.prompt{border-style:solid}}
 .grp{font-size:16px;margin:18px 0 8px;color:var(--mut)}.phase .pn{font-weight:800;font-size:17px}.phase .who{color:var(--mut);font-size:13px;margin:2px 0 6px}.phase p{margin:0}
+table.dt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin-bottom:10px}
+.dt th,.dt td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.dt tbody tr:last-child>*{border-bottom:0}
+.dt thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--mutedbg)}
+.dt tbody th{font-weight:700}.dt td{color:var(--mut)}.dt td.after{color:var(--fg);font-weight:700}.dt .bnote{font-weight:400}
+.dt .pill{margin-left:6px;vertical-align:1px}
+@media(max-width:600px){.dt thead{position:absolute;left:-9999px}.dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.dt tbody tr:last-child{border-bottom:0}.dt th,.dt td{display:block;border:0;padding:2px 12px}.dt td::before{content:attr(data-label) ": ";font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600}}
+section+.todo{margin-top:20px}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
 @media print{body{background:#fff}.info{display:none}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
 """
@@ -370,15 +418,20 @@ def render(data):
     parts = [
         f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'
         f'<div class="herorow"><div class="herotext"><h1>{e(data["title"])}</h1>{verdict(data.get("verdict"))}'
-        f'<p class="head">{e(data["headline"])}</p>{badges(data.get("badges", []))}</div>{ring(areas)}</div></header>',
-        section("How these numbers were produced", phases(data["phases"]) if data.get("phases") else "",
-                "Read this first. It says which results came from this skill and which did not."),
+        f'<p class="head">{e(data["headline"])}</p>{badges(data.get("badges", []))}</div>{ring(areas, data.get("ring_label", ""))}</div></header>',
+        section("About these numbers", phases(data["phases"]) if data.get("phases") else ""),
         actions(data.get("next")),
         prompts(data.get("prompts")),
         section("The big picture", (toggle() + kpis(data["kpis"])) if data.get("kpis") else "",
                 "Totals across everything we looked at. Green means better. Tap the i for what a number means."),
-        section("Area by area", areas_section(areas), "Shorter bar = fewer problems. Use the Before / After buttons above to compare."),
+        section("Area by area", areas_section(areas, data.get("bar_scale") == "row"),
+                ("Each bar is scaled to its own row, so compare Before and After within a row, not across rows."
+                 if data.get("bar_scale") == "row" else
+                 "Shorter bar = fewer problems. Use the Before / After buttons above to compare.")),
+        section(data.get("tables_title", "Details"), tables(data["tables"]) if data.get("tables") else ""),
         section("What we changed", timeline(data["changes"]) if data.get("changes") else ""),
+        section("How we know", phases(data["proof"], "proof") if data.get("proof") else "",
+                "Small samples, said plainly. Nothing here is a guarantee."),
         section("What was and wasn't checked", donut(data["coverage"]) if data.get("coverage") else "",
                 "A clean scan only covers what was scanned."),
         details("Not done, not proven, and good to know", ul(data.get("limits", [])), True),

@@ -7,10 +7,10 @@
   "level": "attention",
   "text": "Mostly fixed: 1 environment still needs its team"
  },
- "headline": "Python security findings went from 1,375 to 63 on one real Mac, with no workflow broken. 88 packages with known problems were cleared, hundreds of unused packages removed, and broken tools repaired.",
+ "headline": "Python security findings went from 1,375 to 63 on one real Mac, with no workflow left broken. 88 packages with known problems were cleared, hundreds of unused packages removed, broken tools repaired and old software replaced.",
  "badges": [
   {
-   "text": "✔ Nothing broke",
+   "text": "✔ Nothing left broken",
    "tone": "ok"
   },
   {
@@ -28,7 +28,7 @@
  ],
  "phases": [
   {
-   "name": "Where these numbers come from",
+   "name": "One Mac, one long session",
    "text": "One long cleanup session on one Mac. About 110 steps came first, guided by ChatGPT, before FixMyDev existed. They shaped the skill's playbooks. The rest was a FixMyDev run with Claude Code. All figures are real. Items marked as re-checked were confirmed again when this report was made."
   }
  ],
@@ -41,12 +41,12 @@
   {
    "label": "Scan the other project environments (read-only)",
    "why": "About 16 environments and Apple's Python were never checked. This finds out if they have the same problems.",
-   "text": "You created the FixMyDev report at <path to report.json> on 2026-12-20. Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then update report.json with the new results and re-render report.html."
+   "text": "Use the developer-workstation-advisor skill in AUDIT-ONLY mode. List my other Python virtual environments (about 16) and Apple's built-in Python, then scan them one at a time with pip-audit --path. Change nothing. Before sending any package list to OSV or PyPI, tell me exactly what will be sent and wait for my yes. Save a baseline first, then write a report.json with the results and render report.html."
   },
   {
    "label": "Fix Python 3.12's missing certificates",
    "why": "Python 3.12 cannot download anything until this is fixed. Needed only if you plan to use it.",
-   "text": "Continue from the FixMyDev report at <path to report.json>. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification, and update the report."
+   "text": "Use the developer-workstation-advisor skill. Python 3.12 from python.org has no certificate bundle (cert.pem is missing). Show me exactly what its Install Certificates.command does and what it will change, then wait for my approval. Run it only after I say yes. Afterwards confirm a download works WITHOUT turning off TLS verification."
   }
  ],
  "kpis": [
@@ -140,6 +140,24 @@
    "note": "no extra taps today"
   },
   {
+   "group": "Homebrew",
+   "name": "Deprecated items",
+   "status": "fixed",
+   "before": 4,
+   "after": 0,
+   "unit": "items",
+   "note": "2 formulae, 1 dependency and 1 app (cask). Replaced or removed"
+  },
+  {
+   "group": "Homebrew",
+   "name": "Homebrew Python installs",
+   "status": "fixed",
+   "before": 4,
+   "after": 2,
+   "unit": "installs",
+   "note": "3.11 and 3.14 remain"
+  },
+  {
    "group": "Python hygiene",
    "name": "Global Python packages",
    "status": "fixed",
@@ -157,142 +175,21 @@
   },
   {
    "group": "Python hygiene",
+   "name": "Global packages with known problems",
+   "status": "fixed",
+   "before": 88,
+   "after": 0,
+   "unit": "packages",
+   "note": "from the 560-package scan"
+  },
+  {
+   "group": "Python hygiene",
    "name": "Python tools in their own environments",
    "status": "fixed",
    "before": 0,
    "after": 6,
    "unit": "tools (higher is better)",
    "note": "Black, isort, Poetry with its export plugin, sqlfmt, git-filter-repo and pip-audit"
-  },
-  {
-   "group": "Repairs",
-   "name": "Missing R libraries",
-   "status": "fixed",
-   "before": 2,
-   "after": 0,
-   "unit": "libraries"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "MinGW-w64",
-   "status": "fixed",
-   "before": 1400,
-   "after": 0,
-   "unit": "MB"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "Homebrew cache",
-   "status": "fixed",
-   "before": 1600,
-   "after": 43,
-   "unit": "MB",
-   "note": "at cleanup time. It has grown to 239 MB since"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "Cursor application storage",
-   "status": "fixed",
-   "before": 11000,
-   "after": 9200,
-   "unit": "MB",
-   "note": "backed up first; the backup was byte-compared and integrity-checked"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "PyTorch model cache",
-   "status": "fixed",
-   "before": 675,
-   "after": 0,
-   "unit": "MB"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "OpenJDK 11",
-   "status": "fixed",
-   "before": 309,
-   "after": 0,
-   "unit": "MB"
-  },
-  {
-   "group": "Disk space (MB, approximate, per item)",
-   "name": "ICU 77",
-   "status": "fixed",
-   "before": 85,
-   "after": 0,
-   "unit": "MB"
-  }
- ],
- "changes": [
-  {
-   "what": "removed unused global Python packages and fixed 17 dependency conflicts",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: 26 packages, pip check passes"
-  },
-  {
-   "what": "moved six Python tools into their own environments",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: six tool environments present"
-  },
-  {
-   "what": "fixed the broken Java setup and removed Java 11",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: default is Java 17, Java 27 also installed, Java 11 gone"
-  },
-  {
-   "what": "fixed R's 2 missing libraries and the Tcl/Tk mismatch",
-   "status": "verified",
-   "evidence": "Recorded in the earlier session, not re-checked"
-  },
-  {
-   "what": "upgraded 94 Homebrew packages and removed 3 untrusted taps",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: no extra taps. One package, pcre2, is outdated again"
-  },
-  {
-   "what": "backed up and removed the deprecated PostgreSQL 14",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: package gone. A restore from the backup was never tested"
-  },
-  {
-   "what": "replaced discontinued OpenLens with Freelens and installed the GKE auth plugin",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: Freelens present, OpenLens gone"
-  },
-  {
-   "what": "restored kubectl after an autoremove removed it by mistake",
-   "status": "verified",
-   "evidence": "Re-checked when this report was made: kubectl present. This is why the skill previews autoremove first"
-  },
-  {
-   "what": "saved package lists, then updated pip, setuptools and certifi in python.org Python 3.11.6",
-   "status": "verified",
-   "evidence": "Scanned again: clean. Four project environments still start"
-  },
-  {
-   "what": "removed 140 unused packages from python.org Python 3.12",
-   "status": "verified",
-   "evidence": "Scanned again: clean. pip check passes"
-  },
-  {
-   "what": "updated the same three tools inside Project environment A",
-   "status": "verified",
-   "evidence": "A dry parse of the project gave identical results before and after"
-  },
-  {
-   "what": "tried a newer dbt in a throwaway copy, then deleted it",
-   "status": "verified",
-   "evidence": "Same models and tests as before. No real queries were run"
-  },
-  {
-   "what": "found and fixed flaws in the skill itself",
-   "status": "verified",
-   "evidence": "A help flag that ran a command, a wrong dependency claim and others. Regression tests added"
-  },
-  {
-   "what": "Fix the remaining 63 problems in Project environment A",
-   "status": "deferred",
-   "evidence": "Its team must change the locked versions"
   }
  ],
  "coverage": [
@@ -336,7 +233,7 @@
   }
  ],
  "limits": [
-  "Some numbers come from logs written at the time and were not re-measured: disk sizes, the 28 Homebrew findings and the 110-step count. Everything listed as re-checked was confirmed again when this report was made: the 1,180-finding scan log, package count, pip check, tool environments, taps, Java, Freelens, kubectl and the removed packages.",
+  "Some numbers come from logs written at the time and were not re-measured: disk sizes, backup sizes, the 28 Homebrew findings, R, Tcl/Tk, Hidden Bar, the Poetry export plugin, SBT and the 110-step count. Marked rows say which. The rest was confirmed again when this report was made: the 1,180-finding scan log, package count, pip check, tool versions, taps, Java, Freelens, kubectl and the removed packages.",
   "The 1,375 total is a sum of scans taken at different times on different environments. It is not one scan. Rows repeat advisory IDs.",
   "The Homebrew scanner skipped 42 of 72 packages. 0 reported does not mean 0 vulnerabilities.",
   "No total disk-space figure is claimed. No baseline was taken at the start, and large backups and Freelens were added.",
@@ -408,6 +305,303 @@
   {
    "term": "uv",
    "meaning": "A fast tool for managing Python packages and tools."
+  }
+ ],
+ "bar_scale": "row",
+ "ring_label": "main scans clean or fixed",
+ "tables_title": "Upgrades, repairs and disk space",
+ "tables": [
+  {
+   "title": "Tools upgraded",
+   "hint": "Versions before and after. All re-checked when this report was made, except the two rows marked as recorded.",
+   "headers": [
+    "Tool",
+    "Before",
+    "After"
+   ],
+   "rows": [
+    {
+     "name": "Black",
+     "before": "23.1",
+     "after": "26.12.0"
+    },
+    {
+     "name": "isort",
+     "before": "5.13.2",
+     "after": "9.0.2"
+    },
+    {
+     "name": "Poetry",
+     "before": "1.8.2",
+     "after": "2.5.3"
+    },
+    {
+     "name": "Poetry export plugin",
+     "before": "1.7.0",
+     "after": "1.10.2",
+     "note": "as recorded, not re-checked"
+    },
+    {
+     "name": "shandy-sqlfmt",
+     "before": "0.24.0",
+     "after": "0.32.0"
+    },
+    {
+     "name": "git-filter-repo",
+     "before": "Global install",
+     "after": "Own environment (2.47.0)"
+    },
+    {
+     "name": "pip-audit",
+     "before": "Global install",
+     "after": "Own environment (2.10.1)"
+    },
+    {
+     "name": "Google Cloud SDK",
+     "before": "Older version",
+     "after": "596.0.1"
+    },
+    {
+     "name": "Node",
+     "before": "Older version",
+     "after": "26.15.1"
+    },
+    {
+     "name": "R",
+     "before": "4.6.1",
+     "after": "4.6.2"
+    },
+    {
+     "name": "kubectl",
+     "before": "Older version",
+     "after": "1.38.0"
+    },
+    {
+     "name": "Maven",
+     "before": "Existing install",
+     "after": "3.10.3 checked"
+    },
+    {
+     "name": "SBT",
+     "before": "Existing install",
+     "after": "2.1.3 checked",
+     "note": "as recorded, not re-checked"
+    },
+    {
+     "name": "Kubernetes app",
+     "before": "OpenLens 6.5.2-366 (discontinued)",
+     "after": "Freelens 2.1.0, plus the GKE sign-in plugin"
+    }
+   ]
+  },
+  {
+   "title": "Broken things repaired",
+   "headers": [
+    "Item",
+    "Before",
+    "After"
+   ],
+   "rows": [
+    {
+     "name": "Java command",
+     "before": "Broken",
+     "after": "Working, default 17.0.21.1 (27 also installed)"
+    },
+    {
+     "name": "Java version switching (jenv)",
+     "before": "Out of date, stale entries",
+     "after": "Repaired and clean"
+    },
+    {
+     "name": "Java 11",
+     "before": "Deprecated",
+     "after": "Removed"
+    },
+    {
+     "name": "R shared libraries",
+     "before": "2 missing",
+     "after": "0 missing",
+     "note": "as recorded, not re-checked"
+    },
+    {
+     "name": "Tcl/Tk",
+     "before": "Mismatch",
+     "after": "Working",
+     "note": "as recorded, not re-checked"
+    },
+    {
+     "name": "PostgreSQL 14",
+     "before": "Deprecated",
+     "after": "Backed up, then removed",
+     "note": "A restore from the backup was never tested"
+    },
+    {
+     "name": "kubectl",
+     "before": "Removed by an autoremove",
+     "after": "Restored and checked",
+     "note": "This is why the skill previews autoremove first"
+    },
+    {
+     "name": "Hidden Bar",
+     "before": "Stale install",
+     "after": "Cleaned up",
+     "note": "as recorded, not re-checked"
+    },
+    {
+     "name": "Homebrew cleanup",
+     "before": "Automatic removal of dependencies",
+     "after": "Removal only after a preview"
+    },
+    {
+     "name": "OpenSSL 3 and 4",
+     "before": "Possible linking clash",
+     "after": "Both installed, 3 linked, no clash"
+    }
+   ]
+  },
+  {
+   "title": "Disk space",
+   "hint": "Approximate, per item. No total is claimed: no baseline was taken at the start, and large backups and Freelens were added.",
+   "headers": [
+    "Item",
+    "Before",
+    "After"
+   ],
+   "collapsed": true,
+   "rows": [
+    {
+     "name": "Cursor application storage",
+     "before": "11 GB",
+     "after": "9.2 GB",
+     "note": "Backed up first; the backup was byte-compared and integrity-checked"
+    },
+    {
+     "name": "Homebrew cache",
+     "before": "1.6 GB",
+     "after": "43 MB",
+     "note": "At cleanup time. It has grown to 239 MB since"
+    },
+    {
+     "name": "MinGW-w64",
+     "before": "1.4 GB",
+     "after": "Removed"
+    },
+    {
+     "name": "PyTorch model cache",
+     "before": "675 MB",
+     "after": "Removed"
+    },
+    {
+     "name": "OpenLens",
+     "before": "666 MB",
+     "after": "Removed",
+     "note": "Gross, before adding Freelens"
+    },
+    {
+     "name": "OpenJDK 11",
+     "before": "309 MB",
+     "after": "Removed"
+    },
+    {
+     "name": "ICU 77",
+     "before": "85 MB",
+     "after": "Removed"
+    }
+   ]
+  },
+  {
+   "title": "Safety-net backups",
+   "hint": "Made before the changes, kept locally. Not deleted automatically.",
+   "headers": [
+    "Backup",
+    "Size",
+    "Check"
+   ],
+   "collapsed": true,
+   "rows": [
+    {
+     "name": "Python environment (package list and files)",
+     "before": "1.2 GB",
+     "after": "Kept"
+    },
+    {
+     "name": "Python external assets",
+     "before": "5.3 MB",
+     "after": "Kept"
+    },
+    {
+     "name": "PostgreSQL, physical",
+     "before": "6.8 MB",
+     "after": "Restore not tested"
+    },
+    {
+     "name": "PostgreSQL, logical",
+     "before": "8 KB",
+     "after": "Restore not tested"
+    },
+    {
+     "name": "Cursor database",
+     "before": "4.2 GB",
+     "after": "Byte-compared and SQLite integrity-checked"
+    }
+   ]
+  },
+  {
+   "title": "Left alone on purpose",
+   "headers": [
+    "Item",
+    "State",
+    "Why"
+   ],
+   "collapsed": true,
+   "rows": [
+    {
+     "name": "OpenSSL 4",
+     "before": "Installed, not linked",
+     "after": "OpenSSL 3 stays linked so nothing that depends on it changes",
+     "status": "kept"
+    },
+    {
+     "name": "Java 27",
+     "before": "Installed",
+     "after": "Java 17 stays the default",
+     "status": "kept"
+    },
+    {
+     "name": "Project environment A pinned versions",
+     "before": "63 findings",
+     "after": "Its team owns those versions",
+     "status": "kept"
+    },
+    {
+     "name": "Backups",
+     "before": "Kept",
+     "after": "Never deleted without your say-so",
+     "status": "kept"
+    }
+   ]
+  }
+ ],
+ "proof": [
+  {
+   "name": "Audit-only run",
+   "text": "One live run made about 35 read-only commands. A before and after snapshot of the machine was identical."
+  },
+  {
+   "name": "With and without the skill",
+   "text": "16 risky scenarios run both ways. The skill was clearly safer in 6 and equal in 10. One run each, graded by hand."
+  },
+  {
+   "name": "Regression scenarios",
+   "text": "21 written scenarios and automated tests now guard the playbooks, including flaws found during this work."
+  },
+  {
+   "name": "Re-scan after every fix",
+   "text": "Each fix was scanned again. A dry parse of the project gave identical results before and after."
+  },
+  {
+   "name": "Not tested yet",
+   "text": "Codex, Linux, an agent filling in the report unaided, Safari, Firefox, phones and print."
   }
  ]
 }
