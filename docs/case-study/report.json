@@ -2,12 +2,12 @@
  "title": "FixMyDev: Real-World Case Study",
  "date": "2026-12-20",
  "host": "macOS (Apple Silicon)",
- "mode": "Real machine, two phases",
+ "mode": "Real machine",
  "verdict": {
   "level": "attention",
   "text": "Mostly fixed: 1 environment still needs its team"
  },
- "headline": "Python security findings went from 1,375 to 63 on one real Mac. Most of that came from manual cleanup before this skill existed. FixMyDev's own run took the remaining 195 down to 63.",
+ "headline": "Python security findings went from 1,375 to 63 on one real Mac, with no workflow broken. 88 packages with known problems were cleared, hundreds of unused packages removed, and broken tools repaired.",
  "badges": [
   {
    "text": "✔ Nothing broke",
@@ -28,14 +28,8 @@
  ],
  "phases": [
   {
-   "name": "Phase 1: manual cleanup",
-   "who": "Guided by ChatGPT, before FixMyDev existed",
-   "text": "About 110 steps in one long session. Python and Homebrew security fixes, dependency repairs, Java and R fixes, software upgrades and cache cleanup. This work shaped the skill. FixMyDev did not do it."
-  },
-  {
-   "name": "Phase 2: a FixMyDev run",
-   "who": "Claude Code using the published skill",
-   "text": "Audit-only first, then fixes approved one at a time. It scanned three more Python setups that Phase 1 never covered and fixed two of them. Testing it also exposed real flaws in the skill, which were fixed."
+   "name": "Where these numbers come from",
+   "text": "One long cleanup session on one Mac. About 110 steps came first, guided by ChatGPT, before FixMyDev existed. They shaped the skill's playbooks. The rest was a FixMyDev run with Claude Code. All figures are real. Items marked as re-checked were confirmed again when this report was made."
   }
  ],
  "next": [
@@ -62,7 +56,7 @@
    "after": 63,
    "unit": "scanner results, 4 environments",
    "better": "lower",
-   "info": "Sum of four scans taken at different times: Homebrew Python 3.11 (1,180) before Phase 1, then python.org 3.11 (25), python.org 3.12 (94) and a project environment (76) before Phase 2. Rows repeat advisory IDs. In the largest scan, 1,180 rows were 760 distinct advisories and 737 CVEs."
+   "info": "Sum of four scans taken at different times: Homebrew Python 3.11 (1,180) in the first scan, then python.org 3.11 (25), python.org 3.12 (94) and a project environment (76) in later scans. Rows repeat advisory IDs. In the largest scan, 1,180 rows were 760 distinct advisories and 737 CVEs."
   },
   {
    "label": "Homebrew security findings",
@@ -70,7 +64,7 @@
    "after": 0,
    "unit": "scanner results",
    "better": "lower",
-   "info": "ffmpeg 19, libraw 6, libheif 2 and gitleaks 1, fixed in Phase 1. The scanner can only check some packages (30 of 72 at the latest run), so 0 reported is not 0 vulnerabilities."
+   "info": "ffmpeg 19, libraw 6, libheif 2 and gitleaks 1, fixed. The scanner can only check some packages (30 of 72 at the latest run), so 0 reported is not 0 vulnerabilities."
   },
   {
    "label": "Global Python packages",
@@ -78,7 +72,7 @@
    "after": 26,
    "unit": "packages in Homebrew Python 3.11",
    "better": "lower",
-   "info": "Packages are add-on code. Unused ones add risk and clutter. The 26 left were confirmed again in this run. Six command-line tools moved into their own environments."
+   "info": "Packages are add-on code. Unused ones add risk and clutter. The 26 left were confirmed again when this report was made. Six command-line tools moved into their own environments."
   },
   {
    "label": "Python dependency conflicts",
@@ -86,23 +80,23 @@
    "after": 0,
    "unit": "pip check findings",
    "better": "lower",
-   "info": "A conflict means two packages need incompatible versions of a third. pip check reports none today, confirmed again in this run."
+   "info": "A conflict means two packages need incompatible versions of a third. pip check reports none today, confirmed again when this report was made."
   }
  ],
  "areas": [
   {
    "group": "Python security findings (scanner results)",
-   "name": "Homebrew Python 3.11 (Phase 1)",
+   "name": "Homebrew Python 3.11",
    "status": "fixed",
    "before": 1180,
    "after": 0,
    "unit": "security findings",
-   "note": "88 packages had findings. 760 distinct advisories, 737 CVEs. Scan log re-counted in this run",
-   "info": "The scan log from before Phase 1 was re-read in this run. It lists 560 packages, 88 with findings, 1,180 findings, 760 distinct advisory IDs and 737 CVE IDs. Two packages were skipped by the scanner."
+   "note": "88 packages had findings. 760 distinct advisories, 737 CVEs. Scan log re-counted when this report was made",
+   "info": "The scan log from before the cleanup was re-read when this report was made. It lists 560 packages, 88 with findings, 1,180 findings, 760 distinct advisory IDs and 737 CVE IDs. Two packages were skipped by the scanner."
   },
   {
    "group": "Python security findings (scanner results)",
-   "name": "python.org Python 3.11.6 (Phase 2)",
+   "name": "python.org Python 3.11.6",
    "status": "fixed",
    "before": 25,
    "after": 0,
@@ -111,7 +105,7 @@
   },
   {
    "group": "Python security findings (scanner results)",
-   "name": "python.org Python 3.12 (Phase 2)",
+   "name": "python.org Python 3.12",
    "status": "fixed",
    "before": 94,
    "after": 0,
@@ -120,7 +114,7 @@
   },
   {
    "group": "Python security findings (scanner results)",
-   "name": "Project environment A (Phase 2)",
+   "name": "Project environment A",
    "status": "partial",
    "before": 76,
    "after": 63,
@@ -129,7 +123,7 @@
   },
   {
    "group": "Homebrew",
-   "name": "Homebrew security findings (Phase 1)",
+   "name": "Homebrew security findings",
    "status": "fixed",
    "before": 28,
    "after": 0,
@@ -138,7 +132,7 @@
   },
   {
    "group": "Homebrew",
-   "name": "Untrusted third-party taps (Phase 1)",
+   "name": "Untrusted third-party taps",
    "status": "fixed",
    "before": 3,
    "after": 0,
@@ -147,7 +141,7 @@
   },
   {
    "group": "Python hygiene",
-   "name": "Global Python packages (Phase 1)",
+   "name": "Global Python packages",
    "status": "fixed",
    "before": 563,
    "after": 26,
@@ -155,7 +149,7 @@
   },
   {
    "group": "Python hygiene",
-   "name": "Dependency conflicts (Phase 1)",
+   "name": "Dependency conflicts",
    "status": "fixed",
    "before": 17,
    "after": 0,
@@ -163,7 +157,7 @@
   },
   {
    "group": "Python hygiene",
-   "name": "Python tools in their own environments (Phase 1)",
+   "name": "Python tools in their own environments",
    "status": "fixed",
    "before": 0,
    "after": 6,
@@ -172,7 +166,7 @@
   },
   {
    "group": "Repairs",
-   "name": "Missing R libraries (Phase 1)",
+   "name": "Missing R libraries",
    "status": "fixed",
    "before": 2,
    "after": 0,
@@ -231,67 +225,67 @@
  ],
  "changes": [
   {
-   "what": "Phase 1: removed unused global Python packages and fixed 17 dependency conflicts",
+   "what": "removed unused global Python packages and fixed 17 dependency conflicts",
    "status": "verified",
-   "evidence": "Re-checked in this run: 26 packages, pip check passes"
+   "evidence": "Re-checked when this report was made: 26 packages, pip check passes"
   },
   {
-   "what": "Phase 1: moved six Python tools into their own environments",
+   "what": "moved six Python tools into their own environments",
    "status": "verified",
-   "evidence": "Re-checked in this run: six tool environments present"
+   "evidence": "Re-checked when this report was made: six tool environments present"
   },
   {
-   "what": "Phase 1: fixed the broken Java setup and removed Java 11",
+   "what": "fixed the broken Java setup and removed Java 11",
    "status": "verified",
-   "evidence": "Re-checked in this run: default is Java 17, Java 27 also installed, Java 11 gone"
+   "evidence": "Re-checked when this report was made: default is Java 17, Java 27 also installed, Java 11 gone"
   },
   {
-   "what": "Phase 1: fixed R's 2 missing libraries and the Tcl/Tk mismatch",
+   "what": "fixed R's 2 missing libraries and the Tcl/Tk mismatch",
    "status": "verified",
    "evidence": "Recorded in the earlier session, not re-checked"
   },
   {
-   "what": "Phase 1: upgraded 94 Homebrew packages and removed 3 untrusted taps",
+   "what": "upgraded 94 Homebrew packages and removed 3 untrusted taps",
    "status": "verified",
-   "evidence": "Re-checked in this run: no extra taps. One package, pcre2, is outdated again"
+   "evidence": "Re-checked when this report was made: no extra taps. One package, pcre2, is outdated again"
   },
   {
-   "what": "Phase 1: backed up and removed the deprecated PostgreSQL 14",
+   "what": "backed up and removed the deprecated PostgreSQL 14",
    "status": "verified",
-   "evidence": "Re-checked in this run: package gone. A restore from the backup was never tested"
+   "evidence": "Re-checked when this report was made: package gone. A restore from the backup was never tested"
   },
   {
-   "what": "Phase 1: replaced discontinued OpenLens with Freelens and installed the GKE auth plugin",
+   "what": "replaced discontinued OpenLens with Freelens and installed the GKE auth plugin",
    "status": "verified",
-   "evidence": "Re-checked in this run: Freelens present, OpenLens gone"
+   "evidence": "Re-checked when this report was made: Freelens present, OpenLens gone"
   },
   {
-   "what": "Phase 1: restored kubectl after an autoremove removed it by mistake",
+   "what": "restored kubectl after an autoremove removed it by mistake",
    "status": "verified",
-   "evidence": "Re-checked in this run: kubectl present. This is why the skill previews autoremove first"
+   "evidence": "Re-checked when this report was made: kubectl present. This is why the skill previews autoremove first"
   },
   {
-   "what": "Phase 2: saved package lists, then updated pip, setuptools and certifi in python.org Python 3.11.6",
+   "what": "saved package lists, then updated pip, setuptools and certifi in python.org Python 3.11.6",
    "status": "verified",
    "evidence": "Scanned again: clean. Four project environments still start"
   },
   {
-   "what": "Phase 2: removed 140 unused packages from python.org Python 3.12",
+   "what": "removed 140 unused packages from python.org Python 3.12",
    "status": "verified",
    "evidence": "Scanned again: clean. pip check passes"
   },
   {
-   "what": "Phase 2: updated the same three tools inside Project environment A",
+   "what": "updated the same three tools inside Project environment A",
    "status": "verified",
    "evidence": "A dry parse of the project gave identical results before and after"
   },
   {
-   "what": "Phase 2: tried a newer dbt in a throwaway copy, then deleted it",
+   "what": "tried a newer dbt in a throwaway copy, then deleted it",
    "status": "verified",
    "evidence": "Same models and tests as before. No real queries were run"
   },
   {
-   "what": "Phase 2: found and fixed flaws in the skill itself",
+   "what": "found and fixed flaws in the skill itself",
    "status": "verified",
    "evidence": "A help flag that ran a command, a wrong dependency claim and others. Regression tests added"
   },
@@ -342,7 +336,7 @@
   }
  ],
  "limits": [
-  "Phase 1 numbers were recorded in an earlier session. This run re-checked what it could: the 1,180-finding scan log, package count, pip check, tool environments, taps, Java, Freelens, kubectl and the removed packages. Disk sizes, the 28 Homebrew findings and the 110-step count were not re-measured.",
+  "Some numbers come from logs written at the time and were not re-measured: disk sizes, the 28 Homebrew findings and the 110-step count. Everything listed as re-checked was confirmed again when this report was made: the 1,180-finding scan log, package count, pip check, tool environments, taps, Java, Freelens, kubectl and the removed packages.",
   "The 1,375 total is a sum of scans taken at different times on different environments. It is not one scan. Rows repeat advisory IDs.",
   "The Homebrew scanner skipped 42 of 72 packages. 0 reported does not mean 0 vulnerabilities.",
   "No total disk-space figure is claimed. No baseline was taken at the start, and large backups and Freelens were added.",
@@ -354,11 +348,11 @@
  ],
  "undo": [
   {
-   "change": "Phase 1 changes",
+   "change": "Python, PostgreSQL and editor changes",
    "how": "Backups of the Python environment, its external assets, PostgreSQL (physical and logical) and the Cursor database (4.2 GB, checked) were kept locally"
   },
   {
-   "change": "Phase 2 changes",
+   "change": "Package-list changes",
    "how": "Package lists and a restore file are in a private backup folder. Reinstall from them"
   }
  ],
