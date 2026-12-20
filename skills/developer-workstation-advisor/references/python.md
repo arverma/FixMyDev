@@ -15,6 +15,8 @@ PYTHON=/path/to/verified/python
 
 Do not execute an untrusted interpreter or import untrusted project modules. User site packages, editables, multiple site-packages paths and virtual environments can change what is actually imported. Inspect their scope separately. If pip is absent or externally managed, report that rather than installing pip globally.
 
+On Linux the system Python belongs to the OS and is externally managed (PEP 668). See [linux.md](linux.md) before changing any package there.
+
 ## Audit
 
 Use a trusted preinstalled `pip-audit` from an isolated environment. Obtain consent for outbound queries containing package names/versions. Some private distributions cannot be audited using public services; don't send private package identifiers without authorization. `pip-audit --path /verified/site-packages` targets a specific directory; include every relevant path and distinguish what is excluded. Running `pip-audit` by itself from an isolated tool environment can audit the wrong interpreter. Capture stdout, stderr and status separately. A dependency conflict and a vulnerability are distinct findings. See security.md.

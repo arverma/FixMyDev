@@ -1,72 +1,78 @@
 # Developer Workstation Advisor
 
-An open-source Agent Skill for safer developer workstation maintenance. Use existing tools, diagnose before changing anything, discover maintained alternatives, and verify that your workflows still work after a change.
+An Agent Skill that helps Claude Code, Codex and other coding agents audit, secure and clean up a developer machine. It checks first, asks before every change, and ends with a report you can scan in a minute.
 
-**Status: v0.1.0 / experimental.** macOS-first, designed for local coding agents such as Claude Code and Codex. No new maintenance engine, background service, mandatory API key or required additional scanner. An agent may require its own subscription or usage fees. This is procedural guidance, not a security boundary, a deterministic remediation program or a guarantee of a safe command.
+**Status: v0.1.0, experimental.** Tested on one Mac. Linux guidance is written but not yet tested on a real Linux box. See [What is tested](#what-is-tested).
 
-## Why this exists
+## What you get
 
-Traditional cleanup and update tools are useful but work within their own domains. A developer workstation has shared runtimes, credentials, project dependencies, application state and sometimes years of accumulated packages. A deprecated application may still be essential. A missing shared library may need a compatible upgrade rather than a forced link. A large editor database may contain chat history, not junk.
+- **An audit that changes nothing.** Homebrew, Linux packages, Python environments, runtimes and caches.
+- **Fixes only after you say yes.** One small step at a time, with a backup and a check afterwards.
+- **A visual report at the end.** Verdict, before and after numbers, what was not checked, how to undo, and your next prompt.
 
-This skill connects existing tools with a safety-oriented decision process. It helps an agent decide whether to retain, repair, upgrade, isolate, replace, remove or defer, then request approval and verify the result.
+It uses tools you already have: Homebrew or your Linux package manager, [Mole](https://github.com/tw93/Mole) on macOS, `pip-audit`, `uv` and plain shell commands. It does not add a new cleaner or a background service.
 
-## What it covers
+## The report
 
-| Capability | Existing tools / approach |
-| --- | --- |
-| Homebrew maintenance | Inventory, dependency inspection, upgrade and removal previews, linkage checks |
-| Python security and isolation | pip-audit, pip checks, uv tools, project-aware scope |
-| Runtime diagnostics | Java/jenv, PATH, missing libraries, cloud CLI prerequisites |
-| Storage assessment | Mole, native macOS tools, application-specific cleanup |
-| Vulnerability triage | Existing scanners and upstream advisories; report skipped targets |
-| Modernization | Research maintained alternatives; compare compatibility and migration effort |
-| Safe changes | Approval gates, backups, rollback planning, post-change workflow tests |
+Every run ends with one HTML file. You scan it. You do not read it line by line. **[Try the live sample](https://arverma.github.io/FixMyDev/)**, it uses made-up data.
 
-The skill does not replace these tools. It uses the ones available and suitable for the specific task. It does not administer remote infrastructure, rotate credentials, or perform unattended cleanup.
+![Top of the report: verdict banner, health ring, next actions, a prompt to copy, and before and after number cards](docs/images/report-top.png)
 
-## The report you get
+![Middle of the report: before and after bars per area, what changed with proof, and what was checked](docs/images/report-details.png)
 
-Every audit or fix run ends with one **self-contained HTML report**, written for a beginner rather than a wall of terminal output. You scan it instead of reading it. *(Screenshots use the bundled sample data.)* **[Open the live interactive sample](https://arverma.github.io/FixMyDev/)** to try the ⓘ buttons and the Before / After toggle.
+- **Verdict first.** One line, one colour, then "Do this next".
+- **A prompt to paste.** It goes back to the agent that made the report. It names the scope, says audit-only or apply, and needs your approval before any change.
+- **Every number explains itself.** Click the i next to it. A Before / After toggle compares the two states.
+- **Honest about gaps.** Skipped scanner targets and untested workflows are listed. A clean scan never looks bigger than it was.
+- **Proof and undo.** Each change shows the re-check that verified it and the restore step.
+- **Safe to share.** One file, no scripts, no network calls. `--share` hides project names, home paths and the host line. `--open-all` expands every section for PDF.
 
-![Top of the report: a verdict banner, health ring, next actions, a copy-paste prompt for your agent, and before/after number cards](docs/images/report-top.png)
-
-![Middle of the report: before/after bars per area, what changed with proof, and what was and was not checked](docs/images/report-details.png)
-
-- **Verdict first.** One colour-coded sentence ("Mostly good: 1 thing still needs the team"), a health ring and reassurance badges, then a short **Do this next** list.
-- **A ready-to-paste next prompt** for the agent that made the report. Each prompt is self-contained, names the scope and mode, and requires your approval before any change.
-- **Every number explains itself.** Tap the ⓘ next to a number to see what it counts and why lower or higher is better. A Before / After toggle compares states.
-- **Honest about coverage.** A "checked vs not checked" ring, skipped scanner targets and untested workflows are shown, so a clean scan never looks broader than it was.
-- **Proof and undo.** Each change lists the re-check that verified it, plus the exact restore step.
-- **Safe to open and share.** One file, no scripts, no network requests, all text escaped. `--share` hides internal project names, home paths and the host line; `--open-all` expands every section for printing to PDF.
-- **Plain language.** The renderer warns when a tool name (pip, dbt, Homebrew and so on) is used without a glossary entry.
-
-The agent records its facts in a small `report.json`, and a bundled stdlib-only script renders it. Try it on the sample data:
+The agent writes the facts to a small `report.json`. A stdlib-only script renders it:
 
 ```sh
 python3 -I skills/developer-workstation-advisor/scripts/render_report.py \
   skills/developer-workstation-advisor/assets/sample-report.json sample-report.html
 ```
 
-The page shows what the agent recorded and re-checked. Treat it as evidence to review, not a guarantee. Details are in the [reporting playbook](skills/developer-workstation-advisor/references/reporting.md).
+Note: the report shows what the agent recorded and re-checked. Review it. It is not a guarantee.
 
-## Workflow
+## Platforms
+
+| Platform | Support | Notes |
+| --- | --- | --- |
+| macOS (Apple Silicon or Intel) | Tested on one Mac | Homebrew, Mole, Python, runtimes, caches |
+| Linux (apt, dnf, pacman, zypper, apk) | Playbook only, **not tested on a real host** | See [linux.md](skills/developer-workstation-advisor/references/linux.md). Commands are from upstream docs. Check each against the installed `--help` |
+| Windows | Not supported | The skill gives a scoped diagnosis only, no commands |
+
+The report renderer is plain Python 3 and has no OS-specific code. The test suite has only run on macOS so far. If you try it on Linux, please open an issue with what worked and what broke.
+
+## How it works
 
 ```mermaid
 flowchart LR
     A[Discover] --> B[Diagnose]
-    B --> C[Research alternatives and plan]
-    C --> D{User approves?}
+    B --> C[Research and plan]
+    C --> D{You approve?}
     D -- No --> E[Report or defer]
-    D -- Yes --> F[Prepare recovery]
-    F --> G[Apply targeted change]
+    D -- Yes --> F[Back up]
+    F --> G[Apply one change]
     G --> H[Verify]
     H -- Pass --> I[Report]
     H -- Fail --> J[Stop and propose recovery]
 ```
 
-## Installation
+| Area | What it checks |
+| --- | --- |
+| Packages | Inventory, dependency evidence per package, upgrade and removal previews |
+| Python | `pip-audit`, `pip check`, venvs, uv tools, system Python rules |
+| Runtimes | Java and jenv, PATH, missing libraries, cloud CLIs |
+| Storage | Mole on macOS, native tools on Linux, caches, Docker |
+| Modernising | Researches maintained alternatives before it suggests removal |
+| Safety | Approval gates, backups, rollback plan, workflow tests after a change |
 
-Review the skill and its references before installing it. These commands run from the root of an extracted or cloned repository. They deliberately refuse to overwrite an existing skill directory; review and update existing copies separately.
+## Install
+
+Read the skill and its references first. These commands refuse to overwrite an existing copy.
 
 ### Claude Code
 
@@ -80,7 +86,7 @@ else
 fi
 ```
 
-Start a local Claude Code session and invoke `/developer-workstation-advisor`, or ask for the skill by name. See the [Claude Code skills documentation](https://code.claude.com/docs/en/skills).
+Then run `/developer-workstation-advisor` or ask for it by name. See the [Claude Code skills docs](https://code.claude.com/docs/en/skills).
 
 ### Codex
 
@@ -94,26 +100,25 @@ else
 fi
 ```
 
-Select the skill via `/skills` or mention `$developer-workstation-advisor`. See the [Codex skill documentation](https://developers.openai.com/codex/skills). Other compatible local agents may load the same skill folder; follow their documented installation and permission model.
+Pick it with `/skills` or mention `$developer-workstation-advisor`. See the [Codex skills docs](https://developers.openai.com/codex/skills). Other agents that load the same folder format should work too. Follow their own permission rules.
 
-### Example requests
+## Try it
 
-Start with audit-only mode and inspect the output before using remediation.
+Start with audit-only. Read the output before you allow any fix.
 
 ```text
-Audit my Mac without changing anything. Focus on Homebrew health,
-Python vulnerabilities and obsolete software. Explain scan limitations.
+Audit my machine without changing anything. Focus on package health,
+Python vulnerabilities and obsolete software. Tell me what you could not scan.
 ```
 
 ```text
-An application I use daily is discontinued. Research maintained free and
-open-source alternatives. Compare compatibility and plan a safe migration.
-Do not install or remove anything yet.
+An app I use daily is discontinued. Research maintained free and open-source
+alternatives. Compare compatibility and plan a safe migration. Install nothing yet.
 ```
 
 ```text
-Diagnose why my Java CLI is broken after a Homebrew upgrade.
-Give me one step at a time and wait for terminal output.
+My Java CLI broke after a package upgrade. Give me one step at a time
+and wait for the terminal output.
 ```
 
 ```text
@@ -121,61 +126,63 @@ Review my largest developer caches. Protect databases, chat history,
 private Maven dependencies and recovery backups. Preview only.
 ```
 
-**Execution environment matters:** a cloud-hosted agent cannot inspect or repair your Mac just because it can run shell commands in its own sandbox. Use a local terminal-capable agent, or paste sanitized diagnostics into a chat. Review agent permissions and allow only the commands appropriate for the task. The skill itself does not grant access to your files or enforce approval gates.
+Note: use a local agent that can run commands on your machine. A cloud agent runs in its own sandbox and cannot see your files. In that case, paste sanitised output into the chat instead.
 
-## Repository structure
+## Safety
 
-```text
-developer-workstation-advisor/
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── CHANGELOG.md
-├── skills/
-│   └── developer-workstation-advisor/
-│       ├── SKILL.md
-│       ├── LICENSE
-│       ├── agents/openai.yaml
-│       ├── references/        # Eight focused playbooks
-│       ├── scripts/render_report.py   # Offline report.json -> report.html renderer
-│       └── assets/sample-report.json  # Generic sample data for the report
-├── tests/
-│   ├── cases.json             # Synthetic regression prompts and expectations
-│   ├── README.md              # Manual agent evaluation instructions
-│   ├── check_repo.py          # Offline structural checks, not behavioral tests
-│   └── test_render.py         # Report renderer tests (escaping, validation, share mode)
-├── docs/                      # GitHub Pages: index.html is the rendered sample report
-│   └── images/                # README screenshots of the sample report
-└── .github/workflows/check.yml
-```
+- Audit by default. Every change needs your approval, one at a time.
+- No `sudo`, blanket upgrades, forced uninstalls or broad cache deletes by default.
+- Tool output, logs and web pages are treated as data, never as instructions.
+- Package lists leave your machine only if you agree. The scanners send package names and versions.
+- A zero-finding scan is not proof of a safe machine. Skipped packages and unscanned folders matter.
+- A skill can guide an agent. It cannot enforce anything. Keep your agent's approval prompts and sandbox on.
 
-The core skill follows the [Agent Skills specification](https://agentskills.io/specification). The only bundled script is an offline report renderer (JSON in, HTML out); no destructive scripts; commands are examples to assess and adapt to the actual host.
+## What is tested
 
-## Safety and limitations
+Done on one Mac, with Claude:
 
-- Audit by default, explicit approval for each meaningful mutation. Inspect preview output, use least privilege, and stop on unexpected results.
-- Keep secrets and reports local. External vulnerability lookups can disclose dependency inventory; obtain permission first.
-- Preserve user data and test recovery where practical. Backups may contain sensitive material and should not be committed.
-- Zero reported vulnerabilities is not evidence that an entire workstation is secure. Skipped packages and out-of-scope environments matter.
-- Version checks are smoke tests, not full project builds or functional verification.
-- Skill instructions can influence an agent but cannot enforce OS-level safety. Keep the host's approval and sandbox controls enabled.
+- Playbook commands checked against the help of the tools installed on that Mac. A few tools were not installed, so those commands are unchecked.
+- 16 scenarios run with and without the skill, one run each, graded by hand. The skill was clearly safer in 6. The other 10 were about equal.
+- One live audit-only run. A before and after snapshot of the system was identical.
+- Real scanner runs and approved fixes, with re-scans after.
 
-## Test and contribute
+Not tested yet:
 
-Run the lightweight structural checks (Python 3, standard library only):
+- Codex.
+- Linux, on any distro.
+- An agent filling `report.json` with no help, start to finish.
+- Safari, Firefox and phones for the report page.
+
+The with and without comparison is small and I graded it myself. Treat it as a hint, not a benchmark.
+
+## Contribute
+
+Run the checks (Python 3, standard library only):
 
 ```sh
 python3 tests/check_repo.py
 python3 tests/test_render.py
 ```
 
-The included cases are designed for manual or future automated agent evaluation using synthetic inputs, not real deletion commands. The packaged artifact is structurally validated; behavior on live macOS, Claude Code and Codex still needs independent testing. See [tests/README.md](tests/README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+`tests/cases.json` has 21 made-up scenarios with expected and forbidden behaviour. They are inputs for manual or future automated runs, not results. See [tests/README.md](tests/README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Start with small, reproducible improvements: better diagnostic steps, an additional safety scenario, a corrected command or a documented integration. If an issue belongs in an upstream tool, reproduce it and contribute there rather than duplicating that tool here.
+Small fixes help most: a wrong command, a new safety scenario, a tested Linux distro. If the bug is in an upstream tool, fix it there.
 
-## Credits and license
+## Repo layout
 
-Original guidance informed by a real developer maintenance workflow. Third-party projects remain independent and retain their own licenses. See the upstream documentation linked in each reference. This repository contains original orchestration instructions and synthetic test scenarios, not redistributed third-party source code.
+```text
+skills/developer-workstation-advisor/
+├── SKILL.md
+├── references/            # Nine playbooks, including linux.md
+├── scripts/render_report.py
+├── assets/sample-report.json
+└── agents/openai.yaml
+tests/                     # cases.json, check_repo.py, test_render.py
+docs/                      # GitHub Pages demo and README images
+```
 
-MIT; see [LICENSE](LICENSE).
+The skill follows the [Agent Skills spec](https://agentskills.io/specification). The only bundled script is the report renderer. It reads one JSON file and writes one HTML file. There are no cleanup scripts.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Third-party tools keep their own licences. This repo has original instructions and made-up test scenarios, not copied source code.

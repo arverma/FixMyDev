@@ -9,7 +9,7 @@ NAME = "developer-workstation-advisor"
 SKILL = ROOT / "skills" / NAME
 EXPECTED_REFS = {
     "homebrew.md", "python.md", "runtimes.md", "storage.md",
-    "migration.md", "security.md", "recovery.md", "reporting.md",
+    "migration.md", "security.md", "recovery.md", "reporting.md", "linux.md",
 }
 
 

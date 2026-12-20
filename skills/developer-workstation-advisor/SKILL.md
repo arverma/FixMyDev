@@ -1,6 +1,6 @@
 ---
 name: developer-workstation-advisor
-description: Audit, diagnose, modernize and safely maintain a developer workstation, primarily macOS with Homebrew. Use for package vulnerabilities, deprecated applications and maintained open-source replacements, dependency conflicts, broken runtimes or library links, Python environment isolation, developer cache cleanup, or migration planning. Combine existing tools such as Homebrew, Mole, pip-audit, uv and native commands. Default to non-destructive inspection; research alternatives, explain risk and coverage, seek approval for targeted changes, back up important data and verify functionality. Also use when reviewing maintenance logs without local shell access. Do not use for managing remote infrastructure or executing unattended cleanup.
+description: Audit, diagnose, modernize and safely maintain a developer workstation on macOS (Homebrew) or Linux (apt, dnf, pacman and others). Use for package vulnerabilities, deprecated applications and maintained open-source replacements, dependency conflicts, broken runtimes or library links, Python environment isolation, developer cache cleanup, or migration planning. Combine existing tools such as Homebrew, Mole, pip-audit, uv and native commands. Default to non-destructive inspection; research alternatives, explain risk and coverage, seek approval for targeted changes, back up important data and verify functionality. Also use when reviewing maintenance logs without local shell access. Do not use for managing remote infrastructure or executing unattended cleanup.
 ---
 
 # Developer Workstation Advisor
@@ -9,7 +9,7 @@ Improve security and reliability without disrupting the user's working environme
 
 ## 1. Establish scope and execution mode
 
-- Identify the actual target host, OS, architecture, shell and package owners. On macOS discover Homebrew's prefix; do not assume Apple Silicon, `/opt/homebrew`, a particular Python version or a specific user's paths. On other platforms give a scoped diagnosis, not macOS commands.
+- Identify the actual target host, OS, architecture, shell and package owners. On macOS discover Homebrew's prefix; do not assume Apple Silicon, `/opt/homebrew`, a particular Python version or a specific user's paths. On Linux read [linux.md](references/linux.md) first and use the package manager that owns the package. On any other OS, give a scoped diagnosis and no macOS or Linux commands.
 - Ask only for consequential missing constraints: must-keep apps/runtimes, current projects, corporate controls, offline requirements, backup destination and acceptable downtime. Reuse known constraints. Respect the user's requested pace; when working interactively, give one focused step and stop for its result.
 - **Audit (default):** inspect locally without changing packages, credentials, settings or user data. Explain incidental tool cache/log writes and any network requests first. Obtain consent before sending dependency inventory to external scanners or accessing private indexes.
 - **Plan:** present findings, options and a prioritized proposal. No remediation.
@@ -67,6 +67,7 @@ Read only the reference(s) required for the current finding. Commands are illust
 | Python audits, conflicts, managed runtimes and uv isolation | [python.md](references/python.md) |
 | Java/jenv, PATH, cloud CLI and developer tools | [runtimes.md](references/runtimes.md) |
 | Mole, cache classification, editor state and Docker | [storage.md](references/storage.md) |
+| Linux: apt, dnf, pacman, services, system Python, disk | [linux.md](references/linux.md) |
 | Lifecycle research, replacements and migration | [migration.md](references/migration.md) |
 | Advisory triage, coverage and privacy | [security.md](references/security.md) |
 | Backups, rollback and workflow tests | [recovery.md](references/recovery.md) |

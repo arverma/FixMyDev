@@ -5,7 +5,7 @@
  "mode": "SAMPLE DATA: Audit, then approved fixes",
  "verdict": {
   "level": "attention",
-  "text": "Mostly good — 1 thing still needs the team"
+  "text": "Mostly good: 1 thing still needs the team"
  },
  "headline": "We cleared all 119 known security problems from two Python setups and trimmed 13 more in a project environment, which still has 63 that only the team can fix.",
  "badges": [
@@ -24,7 +24,7 @@
  ],
  "next": [
   "Ask the team to review the issue we drafted (it explains the 63 remaining problems).",
-  "Scan your other project environments (about 16) — we did not check them.",
+  "Scan your other project environments (about 16). We did not check them.",
   "Optional: fix Python 3.12's missing certificates if planned to use it."
  ],
  "kpis": [
@@ -116,7 +116,7 @@
   {
    "what": "Tried a newer dbt in a throwaway copy, then deleted the copy",
    "status": "verified",
-   "evidence": "Same N models and N tests as today; queries never run"
+   "evidence": "Same models and tests as today; no real queries were run"
   },
   {
    "what": "Fix the remaining 63 problems in Project environment A",
@@ -159,7 +159,7 @@
   "About 16 other project environments and Apple's built-in Python were not scanned.",
   "The project's setup script rebuilds its environment and would undo our local updates.",
   "Python 3.12 has no certificate bundle, so downloads fail. Not fixed; it needs user approval.",
-  "The newer-dbt test never connected to the warehouse, so real queries are untested.",
+  "The newer-dbt test never connected to a database, so real queries are untested.",
   "The skill was tested in Claude only; Codex is untested.",
   "Data sent outside the Mac: public package names and versions only, to OSV and PyPI, with user consent.",
   "Nothing broke; the only side effect was two harmless jenv refreshes."
@@ -216,8 +216,8 @@
    "meaning": "A fast tool for managing Python packages."
   },
   {
-   "term": "dbt / the warehouse",
-   "meaning": "dbt builds data models; the warehouse is the database engine."
+   "term": "dbt",
+   "meaning": "A tool that builds data models with SQL."
   }
  ],
  "private_terms": [

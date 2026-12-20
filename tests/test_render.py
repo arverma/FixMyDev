@@ -78,13 +78,13 @@ def main():
     expect_error(bad, "partial area without a reason")
     # --share redacts private terms, home paths and the host; --open-all expands sections.
     priv = json.loads(json.dumps(sample)); priv["private_terms"] = ["SecretCorp"]
-    priv["headline"] += " SecretCorp saw /Users/jane/work."
+    priv["headline"] += " SecretCorp saw /Users/jane/work and /home/jane/work."
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp, "p.json"), Path(tmp, "p.html")
         src.write_text(json.dumps(priv), encoding="utf-8")
         assert rr.main(["x", str(src), str(dst), "--share", "--open-all"]) == 0
         shared = dst.read_text(encoding="utf-8")
-        assert "SecretCorp" not in shared and "/Users/jane" not in shared and priv["host"] not in shared, "share must redact"
+        assert "SecretCorp" not in shared and "/Users/jane" not in shared and "/home/jane" not in shared and priv["host"] not in shared, "share must redact"
         assert "<details>" not in shared.replace("<details open>", ""), "open-all must open every section"
         rr.OPEN_ALL[0] = False
     # The published GitHub Pages demo (docs/index.html) must match the sample data exactly.

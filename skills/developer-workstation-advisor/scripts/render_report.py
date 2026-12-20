@@ -225,7 +225,7 @@ def donut(coverage):
            f'<text x="70" y="86" text-anchor="middle" class="dl">checked</text></svg>')
     items = "".join(
         f'<li>{pill(c.get("state", "not_checked"))} <b>{e(c["target"])}</b>'
-        f'{(" — " + e(c["note"])) if c.get("note") else ""}</li>' for c in coverage)
+        f'{(": " + e(c["note"])) if c.get("note") else ""}</li>' for c in coverage)
     return f'<div class="cov"><div class="covsvg">{svg}{info("How many of the places we looked at were actually scanned. A clean result only covers scanned places; grey and amber items were skipped, partly checked or not checked.", "checked count")}</div><ul class="clean">{items}</ul></div>'
 
 
@@ -321,6 +321,7 @@ def redact(value, terms):
     """Replace private terms and home-directory paths in every string of the data."""
     if isinstance(value, str):
         value = re.sub(r"/Users/[^/\s]+", "/Users/[user]", value)
+        value = re.sub(r"/home/[^/\s]+", "/home/[user]", value)
         for term in terms:
             value = re.sub(re.escape(term), "[hidden]", value, flags=re.I)
         return value
@@ -337,7 +338,7 @@ def render(data):
         if not isinstance(data.get(key), str) or not data[key].strip():
             raise ValueError(f"Missing required text field: {key}")
     areas = data.get("areas", [])
-    undo = "".join(f"<li><b>{e(u['change'])}</b> — {e(u['how'])}</li>" for u in data.get("undo", []))
+    undo = "".join(f"<li><b>{e(u['change'])}</b>: {e(u['how'])}</li>" for u in data.get("undo", []))
     gloss = "".join(f"<dt>{e(g['term'])}</dt><dd>{e(g['meaning'])}</dd>" for g in data.get("glossary", []))
     parts = [
         f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'

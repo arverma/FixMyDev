@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Linux: new `linux.md` playbook (apt, dnf, pacman, zypper, apk; system Python rules; services, logs, disk; safe library checks), skill and description updated, two Linux scenarios, `/home/<user>` redaction in `--share`. Not tested on a real Linux host.
+- Privacy: removed real project counts and database names from the sample report, demo page and screenshots. README rewritten in a shorter, plainer voice.
 - Docs: `docs/index.html` (rendered from the sample data) is published through GitHub Pages as a live, interactive demo; a test fails if it drifts from `assets/sample-report.json`.
 - Docs: README now shows the report (sample-data screenshots) and explains how it is made, shared and what it does and does not prove.
 - Fix: collapsible sections did not collapse on screen (a print-only `content-visibility` rule leaked into screen styles), and the Before/After toggle made the page jump (it hid elements with `display:none`, changing page height, and focused a hidden radio above the viewport). Print rule is now print-only, toggle uses `visibility` and a fixed radio. Regression tests added.
