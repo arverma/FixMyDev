@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redesign (from a beginner-persona review): the report now opens with a verdict banner and reassurance badges, then a "Do this next" card; headline numbers are run totals only; per-area rows merge bars and status (the repeated status-tile section is gone); the "0 → 0" card is replaced by badges; after-bars are green when fixed and amber when still open. `verdict` and `next` are required. The renderer warns about unexplained jargon, and the reporting playbook adds plain-language rules.
 - Fix: the dashboard's info note did not close when clicking outside it (it was a `<details>` popover). It is now a focusable element, so click/tap opens it and clicking elsewhere closes it, still with no scripts. Regression test added.
 - Feature: every number in the dashboard has an "i" button (hover, click or keyboard; no scripts) explaining what it means. `info` text is required for each KPI card; tests cover it.
 - Change: removed the cost/effort section from the final report and dashboard. Token use and price cannot be measured reliably by the agent, so the skill reports none rather than estimate. Data-sent-outside and side-effect disclosures remain in the limits list.

@@ -24,7 +24,7 @@ def expect_error(data, label):
 def main():
     sample = json.loads((SKILL / "assets/sample-report.json").read_text(encoding="utf-8"))
     page = rr.render(sample)
-    assert page.startswith("<!doctype html>") and "The numbers that matter" in page, "sample must render"
+    assert page.startswith("<!doctype html>") and "The big picture" in page, "sample must render"
     # Self-contained: no scripts, no external loads.
     assert "<script" not in page.lower(), "report must contain no scripts"
     assert not re.search(r"(src|href)=[\"']?https?:", page), "report must not load remote resources"
@@ -33,6 +33,9 @@ def main():
     evil = json.loads(json.dumps(sample))
     payload = "<script>alert(1)</script><img src=x onerror=alert(1)>"
     evil["title"] = evil["headline"] = payload
+    evil["verdict"]["text"] = payload
+    evil["badges"][0]["text"] = payload
+    evil["next"][0] = payload
     evil["kpis"][0]["label"] = evil["kpis"][0]["info"] = payload
     evil["areas"][0]["name"] = evil["areas"][0]["note"] = payload
     evil["changes"][0]["what"] = evil["changes"][0]["evidence"] = payload
@@ -47,6 +50,18 @@ def main():
     bad = json.loads(json.dumps(sample)); bad["areas"][0]["status"] = "great"
     expect_error(bad, "unknown status")
     assert page.count('class="info"') >= len(sample["kpis"]), "every number needs an info button"
+    # Verdict banner, top actions and badges are required parts of the page.
+    assert 'class="verdict' in page and "Do this next" in page, "verdict and actions must render"
+    for key, label in (("verdict", "no verdict"), ("next", "no actions")):
+        bad = json.loads(json.dumps(sample)); del bad[key]
+        expect_error(bad, label)
+    bad = json.loads(json.dumps(sample)); bad["verdict"]["level"] = "great"
+    expect_error(bad, "unknown verdict level")
+    # Jargon lint: the sample explains its terms; unexplained ones are flagged.
+    assert rr.jargon_warnings(sample) == [], rr.jargon_warnings(sample)
+    jar = json.loads(json.dumps(sample)); jar["glossary"] = []; jar["headline"] += " Ran pip and dbt."
+    assert {"pip", "dbt"} <= set(rr.jargon_warnings(jar)), "unexplained jargon must be flagged"
+    assert "at a glance" not in page, "status tiles duplicate the area rows"
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
     assert 'class="info" tabindex="0"' in page and '<details class="info"' not in page, "info must be focus-based"

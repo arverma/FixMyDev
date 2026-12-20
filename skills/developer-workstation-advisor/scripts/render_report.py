@@ -9,6 +9,7 @@ Usage: python3 -I render_report.py report.json [report.html]
 """
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -86,34 +87,75 @@ def kpis(items):
     return '<div class="grid kpis">' + "".join(cards) + "</div>"
 
 
-def bars(areas):
-    rows = [(i, a) for i, a in enumerate(areas) if "before" in a and "after" in a]
-    if not rows:
-        return ""
-    top = max(num(a["before"], f"areas[{i}].before") for i, a in rows) or 1
-    out = ['<div class="legend"><span><i class="sw b"></i>Before</span><span><i class="sw a"></i>After</span></div>']
-    for i, a in rows:
+def areas_section(areas):
+    """One row per area: status first, bars only when there are before/after numbers."""
+    bar_rows = [(i, a) for i, a in enumerate(areas) if "before" in a and "after" in a]
+    top = max([num(a["before"], f"areas[{i}].before") for i, a in bar_rows] or [1]) or 1
+    out = []
+    if bar_rows:
+        out.append('<div class="legend"><span><i class="sw b"></i>Before</span><span><i class="sw ok"></i>After (fixed)</span>'
+                   '<span><i class="sw warn"></i>After (still open)</span></div>')
+    for i, a in enumerate(areas):
+        status = a.get("status", "partial")
+        note = f'<div class="bnote">{e(a["note"])}</div>' if a.get("note") else ""
+        if "before" not in a or "after" not in a:
+            out.append(f'<div class="barrow compact"><div class="bn">{e(a["name"])} {pill(status)}</div>{note}</div>')
+            continue
         b, af = a["before"], num(a["after"], f"areas[{i}].after")
-        unit = e(a.get("unit", ""))
         tip = a.get("info") or (f"{a.get('unit', 'Count')}: how many there were before our changes (grey bar) and "
-                                "after (blue bar). A shorter blue bar means fewer problems.")
+                                "after (coloured bar). A shorter bar means fewer problems.")
+        tone = "ok" if af == 0 or status in ("fixed", "healthy") else "warn"
+        unit = e(a.get("unit", ""))
         out.append(
-            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(a.get("status", "partial"))}{info(tip, a["name"])}</div>'
+            f'<div class="barrow"><div class="bn">{e(a["name"])} {pill(status)}{info(tip, a["name"])}</div>'
             f'<div class="track"><div class="bar b" style="width:{b / top * 100:.1f}%"></div><span>{fmt(b)}</span></div>'
-            f'<div class="track"><div class="bar a" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
+            f'<div class="track"><div class="bar {tone}" style="width:{af / top * 100:.1f}%"></div><span>{fmt(af)}</span></div>'
             f'<div class="bnote">{unit}{(" · " + e(a["note"])) if a.get("note") else ""}</div></div>'
         )
     return "".join(out)
 
 
-def estate(areas):
-    tiles = []
-    for a in areas:
-        status = a.get("status", "partial")
-        cls = STATUS[status][2] if status in STATUS else "muted"
-        note = f'<div class="tn">{e(a["note"])}</div>' if a.get("note") else ""
-        tiles.append(f'<div class="tile {cls}"><div class="tt">{e(a["name"])}</div>{pill(status)}{note}</div>')
-    return '<div class="grid tiles">' + "".join(tiles) + "</div>"
+LEVELS = {"good": ("✔", "ok"), "attention": ("◐", "warn"), "bad": ("✖", "bad")}
+
+
+def verdict(v):
+    if not isinstance(v, dict) or v.get("level") not in LEVELS or not str(v.get("text", "")).strip():
+        raise ValueError("verdict must be {level: good|attention|bad, text: one short sentence}")
+    symbol, cls = LEVELS[v["level"]]
+    return f'<div class="verdict {cls}"><span class="vs" aria-hidden="true">{symbol}</span><span>{e(v["text"])}</span></div>'
+
+
+def badges(items):
+    out = []
+    for b in items:
+        tone = b.get("tone", "ok")
+        if tone not in ("ok", "warn", "muted"):
+            raise ValueError(f"badge tone must be ok, warn or muted, got {tone!r}")
+        out.append(f'<span class="pill {tone}">{e(b["text"])}</span>')
+    return '<div class="badges">' + "".join(out) + "</div>" if out else ""
+
+
+def actions(items):
+    if not isinstance(items, list) or not items:
+        raise ValueError("next is required: list 1+ plain-language actions (or 'No action needed')")
+    top = "".join(f"<li>{e(i)}</li>" for i in items[:3])
+    return f'<section class="todo"><h2>Do this next</h2><ol>{top}</ol></section>'
+
+
+JARGON = ("pip", "venv", "dbt", "osv", "jenv", "trino", "pypi", "homebrew", "setuptools", "certifi",
+          "virtual environment", "advisory", "cve", "sbom", "lockfile", "shim", "kubectl", "docker")
+
+
+def jargon_warnings(data):
+    """Terms a beginner may not know that appear in the page text but not in the glossary."""
+    defined = " ".join(f"{g.get('term', '')} {g.get('meaning', '')}" for g in data.get("glossary", [])).lower()
+    texts = [data.get("headline", ""), data.get("verdict", {}).get("text", "")]
+    texts += [k.get("label", "") + " " + k.get("info", "") for k in data.get("kpis", [])]
+    texts += [f'{a.get("name", "")} {a.get("note", "")}' for a in data.get("areas", [])]
+    texts += [f'{c.get("what", "")} {c.get("evidence", "")}' for c in data.get("changes", [])]
+    texts += list(data.get("next", []))
+    blob = " ".join(texts).lower()
+    return sorted(w for w in JARGON if re.search(rf"\b{re.escape(w)}\b", blob) and w not in defined)
 
 
 def donut(coverage):
@@ -180,7 +222,7 @@ h2{font-size:20px;margin:32px 0 4px}.hint{color:var(--mut);margin:0 0 12px;font-
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .card,.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .label{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.big{font-size:34px;font-weight:700;display:flex;align-items:baseline;gap:8px;margin-top:4px}.was{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1px}.to{color:var(--mut);font-size:22px}
+.big{font-size:34px;font-weight:700;display:flex;align-items:baseline;gap:8px;margin-top:4px}.was{color:var(--mut)}.to{color:var(--mut);font-size:22px}
 .unit{color:var(--mut);font-size:13px}.delta{margin-top:6px;font-weight:600}
 .kpi.good{border-left:6px solid var(--ok)}.kpi.good .delta{color:var(--ok)}.kpi.worse{border-left:6px solid var(--bad)}.kpi.worse .delta{color:var(--bad)}.kpi.flat{border-left:6px solid var(--b)}
 .pill{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -190,8 +232,8 @@ h2{font-size:20px;margin:32px 0 4px}.hint{color:var(--mut);margin:0 0 12px;font-
 .barrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .bn{font-weight:700;margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .track{display:flex;align-items:center;gap:8px;margin:4px 0}.track span{font-weight:700;min-width:2.5em}
-.bar{height:16px;border-radius:4px;min-width:3px}.bar.b{background:var(--b)}.bar.a{background:var(--a)}
-.bnote{color:var(--mut);font-size:13px;margin-top:4px}.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.sw.b{background:var(--b)}.sw.a{background:var(--a)}
+.bar{height:16px;border-radius:4px;min-width:3px}.bar.b{background:var(--b)}.bar.ok{background:var(--ok)}.bar.warn{background:var(--warn)}
+.bnote{color:var(--mut);font-size:13px;margin-top:4px}.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.sw.b{background:var(--b)}.sw.ok{background:var(--ok)}.sw.warn{background:var(--warn)}
 .cov{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.cov svg{flex:none}.seg.ok{stroke:var(--ok)}.seg.warn{stroke:var(--warn)}.seg.muted{stroke:var(--b)}.dn{font-size:26px;font-weight:700;fill:var(--fg)}.dl{font-size:11px;fill:var(--mut)}
 ul.clean{list-style:none;padding:0;margin:0;flex:1;min-width:240px}ul.clean li{margin:0 0 8px}
 ol.timeline{list-style:none;padding:0;margin:0}.timeline li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.ev{color:var(--mut);font-size:14px}
@@ -204,6 +246,12 @@ ul.plain{margin:8px 0 0;padding-left:20px}dl{margin:8px 0 0}dt{font-weight:700;m
 .tip{display:none;position:absolute;left:8px;right:8px;top:46px;z-index:5;background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 12px;font:400 14px/1.45 system-ui,sans-serif;font-style:normal;text-align:left;cursor:default;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .info:hover .tip,.info:focus .tip{display:block}
 .covsvg .tip{left:0;right:auto;width:260px;top:150px}
+.verdict{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;border-radius:12px;padding:12px 16px;margin:10px 0}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.warn{background:var(--warnbg);color:var(--warn)}.verdict.bad{background:var(--badbg);color:var(--bad)}.vs{font-size:28px}
+.hero .head{font-size:17px;color:var(--mut)}.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.todo{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:6px 18px 12px;margin-bottom:8px}
+.todo h2{margin:10px 0 4px}.todo ol{margin:0;padding-left:22px}.todo li{margin:6px 0;font-size:17px;font-weight:600}
+.barrow.compact{padding:10px 14px}.barrow.compact .bn{margin-bottom:0}.barrow.compact .bnote{margin-top:6px}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
 @media print{body{background:#fff}.info{display:none}details{break-inside:avoid}details>*{display:block}.card,.tile,.barrow{break-inside:avoid}}
 """
@@ -219,18 +267,19 @@ def render(data):
     gloss = "".join(f"<dt>{e(g['term'])}</dt><dd>{e(g['meaning'])}</dd>" for g in data.get("glossary", []))
     parts = [
         f'<header class="hero"><div class="meta">{e(data["date"])} · {e(data.get("host", ""))} · {e(data.get("mode", ""))}</div>'
-        f'<h1>{e(data["title"])}</h1><p class="head">{e(data["headline"])}</p></header>',
-        section("The numbers that matter", kpis(data["kpis"]) if data.get("kpis") else "",
-                "Green means better. Each card shows before → after."),
-        section("Before and after, by area", bars(areas), "Shorter blue bar is better for counts of problems."),
-        section("Your machine at a glance", estate(areas) if areas else ""),
+        f'<h1>{e(data["title"])}</h1>{verdict(data.get("verdict"))}<p class="head">{e(data["headline"])}</p>'
+        f'{badges(data.get("badges", []))}</header>',
+        actions(data.get("next")),
+        section("The big picture", kpis(data["kpis"]) if data.get("kpis") else "",
+                "Totals across everything we looked at. Green means better. Tap the i for what a number means."),
+        section("Area by area", areas_section(areas), "Shorter bar = fewer problems."),
         section("What we changed", timeline(data["changes"]) if data.get("changes") else ""),
         section("What was and wasn't checked", donut(data["coverage"]) if data.get("coverage") else "",
                 "A clean scan only covers what was scanned."),
         details("Not done, not proven, and good to know", ul(data.get("limits", [])), True),
         details("How to undo", f'<ul class="plain">{undo}</ul>' if undo else ""),
-        details("Recommended next steps", ul(data.get("next", []))),
-        details("Glossary", f"<dl>{gloss}</dl>" if gloss else ""),
+        details("All next steps", ul(data.get("next", [])) if len(data.get("next", [])) > 3 else ""),
+        details("Words used in this report", f"<dl>{gloss}</dl>" if gloss else ""),
         '<footer>Hover over, click or tap the <b>i</b> next to a number to see what it means; click elsewhere to close it. Generated locally by FixMyDev. This page makes no network requests and contains no scripts. '
         "It reports what was checked, not a guarantee of total security.</footer>",
     ]
@@ -251,6 +300,8 @@ def main(argv):
     try:
         data = json.loads(src.read_text(encoding="utf-8"))
         out = render(data)
+        for word in jargon_warnings(data):
+            print(f"Warning: '{word}' is used but not explained in the glossary; add it or reword.", file=sys.stderr)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"Cannot render report: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
