@@ -47,6 +47,11 @@ def main():
                 continue
             relative = target.split("#", 1)[0]
             require((path.parent / relative).exists(), f"Missing link: {path.name}: {target}")
+    # Regression: `jenv rehash --help` mutates shims instead of printing help.
+    for path in (SKILL).rglob("*.md"):
+        require(not re.search(r"jenv\s+(rehash|add|remove|global|local|shell)\s+--help", path.read_text(encoding="utf-8")) or
+                "Do not run `jenv rehash --help`" in path.read_text(encoding="utf-8"),
+                f"Unsafe --help on a mutating jenv subcommand: {path.name}")
     cases = json.loads((ROOT / "tests/cases.json").read_text(encoding="utf-8"))
     require(isinstance(cases, list) and len(cases) >= 12, "Expected at least 12 scenarios")
     seen = set()
