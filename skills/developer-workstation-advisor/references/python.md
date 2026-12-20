@@ -36,3 +36,5 @@ Do not run `pip-audit --fix` on a shared or externally managed environment. Audi
 ## Verify
 
 Repeat dependency checks and vulnerability scan for the same paths, test the intended CLI/project functions, compare audit coverage and disclose vendor-managed/project environments not audited. Do not report zero vulnerabilities for an entire Python installation based on one site-packages directory.
+
+Shell aliases (for example `python3` or `pip` aliased to a specific interpreter) can differ from what a script, GUI or fresh shell resolves. Compare `type -a python3 pip` with the executable PATH order and report both; name each interpreter by its absolute path, and do not treat the alias as the primary one without asking which interpreter the user's projects use.

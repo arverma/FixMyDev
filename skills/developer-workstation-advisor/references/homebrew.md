@@ -44,6 +44,10 @@ HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask CASK
 
 No auto-removal. Review `brew autoremove --dry-run`, protect needed CLIs and verify their package registration; no-reverse-dependencies does not mean unneeded. Do not automatically untap an untrusted source; confirm provenance, dependencies and the user's intent first.
 
+## Read-only audit hygiene
+
+For audit-only runs set `HOMEBREW_NO_AUTO_UPDATE=1` and `HOMEBREW_NO_ANALYTICS=1` on every `brew` command so inspection does not refresh metadata, and report the metadata date as a coverage limit. Previews such as `brew link --dry-run FORMULA` can print thousands of lines: redirect the full output to a local file with its exit status, then search it for conflict, overwrite and error lines and report counts, rather than piping through `tail`.
+
 ## Storage and recurring use
 
 `brew cleanup --dry-run` or `brew cleanup --prune=all --dry-run` can preview old files and cached downloads. The latter also discards recent downloads, increasing future download time and losing potentially useful recovery archives. Review all proposed categories and apply the corresponding cleanup only after approval. Do not pipe a preview through `tail` without also retaining its errors and full plan for review.

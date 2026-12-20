@@ -33,6 +33,7 @@ Improve security and reliability without disrupting the user's working environme
 
 - Inventory only the relevant package managers, interpreters, CLI tools and applications. Capture versions, executable owners, dependencies, pending changes, disk use and existing failures. Check whether metadata is stale. Record date, scope, tool/version, exit status and exclusions.
 - Use the smallest useful check first. Avoid dumping thousands of paths into chat: summarize output counts and relevant failures while preserving the full local record if the user agrees. Do not truncate away errors or rely on a pipeline's final command status.
+- Every dependency or ownership claim must cite output from a command run for that exact package (for example `brew uses --installed PKG`). Never infer that a package is depended on from another package's reverse-dependency list; if unchecked, say so.
 - Confirm dependencies from package-manager metadata **and** runtime/application usage. Empty reverse dependencies or no shell history match do not establish that a tool is unused; GUI, build scripts and external consumers can still require it.
 
 ### Diagnose and prioritize
