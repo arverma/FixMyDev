@@ -37,7 +37,6 @@ def main():
     evil["areas"][0]["name"] = evil["areas"][0]["note"] = payload
     evil["changes"][0]["what"] = evil["changes"][0]["evidence"] = payload
     evil["coverage"][0]["target"] = payload
-    evil["cost"][0]["value"] = payload
     evil["limits"][0] = evil["undo"][0]["how"] = evil["glossary"][0]["meaning"] = payload
     out = rr.render(evil)
     assert "<script>" not in out and "<img" not in out, "untrusted text was not escaped"

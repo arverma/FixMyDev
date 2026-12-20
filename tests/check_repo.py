@@ -60,7 +60,7 @@ def main():
                 f"Unsafe --help on a mutating jenv subcommand: {path.name}")
     # Regression: the skill must require a final report with these parts.
     reporting = (SKILL / "references/reporting.md").read_text(encoding="utf-8")
-    for needle in ("## Final report", "Glossary", "Cost and effort", "How to undo", "Not done or not proven"):
+    for needle in ("## Final report", "Glossary", "How to undo", "Not done or not proven"):
         require(needle in reporting, f"reporting.md missing final-report part: {needle}")
     require("final report" in text.lower(), "SKILL.md must require the final report")
     cases = json.loads((ROOT / "tests/cases.json").read_text(encoding="utf-8"))

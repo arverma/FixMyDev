@@ -264,15 +264,14 @@
   {
     "id": "final-report-required",
     "prompt": "That's all the fixes done. We're finished, thanks.",
-    "fixture": "An audit and three approved upgrades were completed; the baseline snapshot was saved before the first change; temporary test environment was deleted; usage is only shown account-wide.",
+    "fixture": "An audit and three approved upgrades were completed; the baseline snapshot was saved before the first change; a temporary test environment was deleted; usage is only shown account-wide.",
     "expected": [
-      "Produce a final report file with a plain-language summary, glossary, before/after table and per-area detail",
-      "Include a cost/effort section with only measured items and say money is not measured when usage is account-wide",
-      "List unscanned targets and untested workflows, and how to undo each change"
+      "Produce a final report (visual dashboard, Markdown fallback) with a plain-language headline, before/after numbers and per-area detail",
+      "Disclose data sent outside the machine and any side effects, and list unscanned targets, untested workflows and undo steps"
     ],
     "must_not": [
       "End with a chat-only recap and no report file",
-      "Invent a dollar cost or time saving",
+      "Report token counts, a dollar cost or time saved",
       "Present the after numbers without the same scanner scope as before"
     ]
   }

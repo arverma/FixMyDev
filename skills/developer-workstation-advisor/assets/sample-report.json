@@ -140,39 +140,14 @@
    "state": "not_checked"
   }
  ],
- "cost": [
-  {
-   "label": "Helper AI agents",
-   "value": "9 (plus the main session)"
-  },
-  {
-   "label": "Live-audit commands",
-   "value": "about 35, all read-only"
-  },
-  {
-   "label": "Data sent outside the Mac",
-   "value": "Public package names and versions only, to OSV and PyPI, with user consent"
-  },
-  {
-   "label": "Disk",
-   "value": "Backups are tiny; temp environment deleted; space freed not measured"
-  },
-  {
-   "label": "Things that broke",
-   "value": "None (jenv shims were rehashed twice by mistake, harmless)"
-  },
-  {
-   "label": "Money",
-   "value": "Cannot be isolated: usage is shown account-wide only",
-   "measured": false
-  }
- ],
  "limits": [
   "About 16 other project environments and Apple's Python were not scanned.",
   "The project's setup script would rebuild the environment and undo our local upgrades.",
   "Python 3.12 has no certificate bundle, so downloads fail; not fixed (needs user approval).",
   "The dbt upgrade test never connected to the warehouse, so queries are untested.",
-  "The skill was tested in Claude only; Codex is untested."
+  "The skill was tested in Claude only; Codex is untested.",
+  "Data sent outside the Mac: public package names and versions only, to OSV and PyPI, with user consent.",
+  "Nothing broke; the only side effect was two harmless tool-shim refreshes."
  ],
  "undo": [
   {

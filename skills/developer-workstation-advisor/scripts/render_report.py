@@ -135,16 +135,6 @@ def timeline(changes):
     return f'<ol class="timeline">{items}</ol>'
 
 
-def costs(items):
-    cards = []
-    for c in items:
-        measured = c.get("measured", True)
-        tag = "measured" if measured else "not measured"
-        cards.append(f'<div class="card cost {"" if measured else "nm"}"><div class="label">{e(c["label"])}</div>'
-                     f'<div class="cv">{e(c["value"])}</div><div class="tag">{tag}</div></div>')
-    return '<div class="grid costs">' + "".join(cards) + "</div>"
-
-
 def details(title, body, open_=False):
     if not body:
         return ""
@@ -188,7 +178,6 @@ h2{font-size:20px;margin:32px 0 4px}.hint{color:var(--mut);margin:0 0 12px;font-
 .cov{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.cov svg{flex:none}.seg.ok{stroke:var(--ok)}.seg.warn{stroke:var(--warn)}.seg.muted{stroke:var(--b)}.dn{font-size:26px;font-weight:700;fill:var(--fg)}.dl{font-size:11px;fill:var(--mut)}
 ul.clean{list-style:none;padding:0;margin:0;flex:1;min-width:240px}ul.clean li{margin:0 0 8px}
 ol.timeline{list-style:none;padding:0;margin:0}.timeline li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.ev{color:var(--mut);font-size:14px}
-.cost .cv{font-size:20px;font-weight:700;margin-top:4px}.tag{font-size:12px;color:var(--ok);margin-top:4px}.cost.nm .tag{color:var(--warn)}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700}
 ul.plain{margin:8px 0 0;padding-left:20px}dl{margin:8px 0 0}dt{font-weight:700;margin-top:8px}dd{margin:0;color:var(--mut)}
 .sr{position:absolute;left:-9999px}footer{color:var(--mut);font-size:13px;margin-top:32px}
@@ -213,9 +202,7 @@ def render(data):
         section("What we changed", timeline(data["changes"]) if data.get("changes") else ""),
         section("What was and wasn't checked", donut(data["coverage"]) if data.get("coverage") else "",
                 "A clean scan only covers what was scanned."),
-        section("What it cost", costs(data["cost"]) if data.get("cost") else "",
-                "Only measured figures are shown as numbers. Nothing is estimated."),
-        details("Not done or not proven", ul(data.get("limits", [])), True),
+        details("Not done, not proven, and good to know", ul(data.get("limits", [])), True),
         details("How to undo", f'<ul class="plain">{undo}</ul>' if undo else ""),
         details("Recommended next steps", ul(data.get("next", []))),
         details("Glossary", f"<dl>{gloss}</dl>" if gloss else ""),

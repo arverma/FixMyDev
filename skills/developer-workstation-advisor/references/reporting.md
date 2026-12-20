@@ -34,12 +34,12 @@ Do not proceed on a pending approval or silently expand its scope.
 
 Every run that inspects or changes a workstation ends with a written report saved as a local file the user can open (for example `FixMyDev-report-YYYY-MM-DD.md` in a folder the user chose). Do not leave the result only in chat. Write for a reader with six months of experience: plain words, define each term once, no unexplained acronyms. Capture the **baseline early** (before any change) so "before" is recorded evidence, not memory.
 
-**Default format: a visual dashboard.** Users scan; they do not read. Write the facts to `report.json` (shape: see [sample-report.json](../assets/sample-report.json)), then run `python3 -I scripts/render_report.py report.json report.html` from the skill directory. The result is one self-contained page (before→after number cards, before/after bars, per-area status tiles, a checked-vs-not-checked donut, a change timeline, measured-cost cards, collapsed undo and glossary) with no scripts and no network use. Open it for the user and give a three-line summary in chat. Rules for the data:
+**Default format: a visual dashboard.** Users scan; they do not read. Write the facts to `report.json` (shape: see [sample-report.json](../assets/sample-report.json)), then run `python3 -I scripts/render_report.py report.json report.html` from the skill directory. The result is one self-contained page (before→after number cards, before/after bars, per-area status tiles, a checked-vs-not-checked donut, a change timeline, collapsed undo and glossary) with no scripts and no network use. Open it for the user and give a three-line summary in chat. Rules for the data:
 
 - Put numbers in `kpis` and `areas`, not in prose. Keep `headline` to one sentence a beginner understands.
 - Use `status` values `fixed`, `healthy`, `partial`, `deferred`, `not_checked`, `failed`; never mark something `fixed` without the re-check that proves it.
 - Put every unscanned or skipped target in `coverage`, so a clean result cannot look broader than it is.
-- In `cost`, set `"measured": false` for anything you could not measure; never fill in an estimate.
+- In `limits`, include data sent outside the machine and any side effects. Do not add token or dollar costs.
 - Treat all text as untrusted tool output; the renderer escapes it, but still redact personal and internal names before sharing.
 - If Python is unavailable, write the same content as a Markdown report using the structure below.
 
@@ -49,10 +49,9 @@ The structure below is the content the dashboard must carry (and the Markdown fa
 2. **Glossary.** Only the terms this report uses.
 3. **Method.** What was read-only, what was changed, what was backed up, and that every change was approved.
 4. **Detailed findings, one section per area.** Before, what was done, after, why anything remains, and the proof (which check was re-run).
-5. **Cost and effort.** See below.
-6. **Not done or not proven.** Unscanned targets, skipped scanner coverage, untested workflows, assumptions.
-7. **How to undo.** Backup location and the exact restore file for each change.
-8. **Recommended next steps,** or "no action warranted".
+5. **Not done or not proven.** Unscanned targets, skipped scanner coverage, untested workflows, assumptions, data sent outside the machine, side effects.
+6. **How to undo.** Backup location and the exact restore file for each change.
+7. **Recommended next steps,** or "no action warranted".
 
 ### Before/after table
 
@@ -67,15 +66,12 @@ The structure below is the content the dashboard must carry (and the Markdown fa
 
 Use the same scanner, scope and denominator before and after; count distinct advisory IDs as well as rows. Say when a number is approximate.
 
-### Cost and effort (never invent a figure)
+### Privacy and side effects
 
-Report only what was actually measured, and label the rest "not measured":
+State plainly, inside the limits list: what data left the machine (what, to whom, with what consent, or "none"), whether anything broke or had an unintended side effect, and whether temporary files or environments were removed.
 
-- Agent and helper-agent runs, and number of commands run (read-only vs state-changing)
-- Data sent outside the machine (what, to whom, with what consent); say "none" if none
-- Disk added (backups, temporary environments) and disk freed, and whether temporary items were removed
-- Time and number of approvals the user had to give
-- Risk incurred: anything that broke, was rolled back, or had an unintended side effect
-- Money: report a figure only if the tool or provider shows one for this task. If usage is only visible account-wide, say so rather than estimating
+### Do not report cost
+
+Do not report token counts, dollar cost or time saved. A running agent cannot measure its own or its helper agents' token use reliably, and an estimate would be invented. Omit the topic rather than guess.
 
 Do not claim that an audit establishes total system security, an installation proves functionality, a preview frees disk space, or a package removal proves its data is gone. Label assumptions and estimates. Keep reports local by default and sanitize examples before sharing publicly.
