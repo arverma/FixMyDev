@@ -87,10 +87,6 @@ def main():
         assert "SecretCorp" not in shared and "/Users/jane" not in shared and "/home/jane" not in shared and "Users\\jane" not in shared and "Users/jane" not in shared and priv["host"] not in shared, "share must redact"
         assert "<details>" not in shared.replace("<details open>", ""), "open-all must open every section"
         rr.OPEN_ALL[0] = False
-    # The published GitHub Pages demo (docs/index.html) must match the sample data exactly.
-    rr.OPEN_ALL[0] = False
-    assert (ROOT / "docs/index.html").read_text(encoding="utf-8") == rr.render(sample), \
-        "docs/index.html is stale: run render_report.py on assets/sample-report.json -> docs/index.html"
     assert (ROOT / "docs/.nojekyll").exists(), "docs/.nojekyll keeps GitHub Pages from running Jekyll"
     # Regression: collapsed sections must stay collapsed on screen (content-visibility only for print),
     # and the Before/After toggle must not change layout (display:none shifted the page) or
@@ -112,12 +108,12 @@ def main():
     widths = [float(w) for w in re.findall(r'class="bar [a-z]+" style="width:([0-9.]+)%', out)]
     assert widths and max(widths) <= 100.0, "a bar must never overflow its track (after > before)"
     # phases render and validate; the published case study must stay in sync and free of private terms.
-    assert "About these numbers" in rr.render(json.loads((ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")))
+    assert "About these numbers" in rr.render(json.loads((ROOT / "docs/report.json").read_text(encoding="utf-8")))
     bad = json.loads(json.dumps(sample)); bad["phases"] = [{"name": "x"}]
     expect_error(bad, "phase without text")
-    case = (ROOT / "docs/case-study/report.json").read_text(encoding="utf-8")
+    case = (ROOT / "docs/report.json").read_text(encoding="utf-8")
     rr.OPEN_ALL[0] = False
-    assert (ROOT / "docs/case-study/index.html").read_text(encoding="utf-8") == rr.render(json.loads(case)), "case study page is stale"
+    assert (ROOT / "docs/index.html").read_text(encoding="utf-8") == rr.render(json.loads(case)), "docs/index.html is stale: run render_report.py on docs/report.json -> docs/index.html"
     for banned in ("proj", "example-corp", "examplehost", "trino", "/Users/", "@gmail", "user"):
         assert banned not in case.lower(), f"private term in published case study: {banned}"
     # Tables, row-scaled bars, the "kept" status, proof cards, ring label, capitalised timeline.
@@ -142,7 +138,7 @@ def main():
                        [{"title": "x", "rows": [{"name": "n", "before": "", "after": "c"}]}]):
         bad = json.loads(json.dumps(sample)); bad["tables"] = bad_tables
         expect_error(bad, "invalid table")
-    case_html = (ROOT / "docs/case-study/index.html").read_text(encoding="utf-8")
+    case_html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
     assert "Nothing left broken" in case_html and "Nothing broke" not in case_html
     # Regression: the note must close on an outside click without scripts. A <details> popover
     # does not (it only toggles on its own button); a focusable element does (blur closes it).
