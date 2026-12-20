@@ -16,10 +16,6 @@ It uses tools you already have: Homebrew or your Linux package manager, [Mole](h
 
 Every run ends with one HTML file. You scan it. You do not read it line by line. **[See the live report](https://arverma.github.io/FixMyDev/)**. It is real: one Mac, 1,375 Python security findings down to 63, with upgrades, repairs, disk space and backups listed. The sample data for your own tests is `skills/fixmydev/assets/sample-report.json`.
 
-![Top of the real report: verdict banner, health ring, next actions, a prompt to copy, and before and after number cards](docs/images/report-top.png)
-
-![Middle of the real report: before and after bars per area, upgrade and repair tables](docs/images/report-details.png)
-
 - **Verdict first.** One line, one colour, then "Do this next".
 - **A prompt to paste.** It goes back to the agent that made the report. It names the scope, says audit-only or apply, and needs your approval before any change.
 - **Every number explains itself.** Click the i next to it. A Before / After toggle compares the two states.
